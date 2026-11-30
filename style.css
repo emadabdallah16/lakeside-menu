@@ -178,10 +178,10 @@ html, body {
   0%, 100% { transform: scale(var(--photo-scale, 1.06)) rotate(-1.2deg); }
   50% { transform: scale(var(--photo-scale, 1.06)) rotate(1.2deg); }
 }
-.refreshments-section { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.refreshments-section { display: grid; grid-template-rows: repeat(3, minmax(min-content, 1fr)); }
 .refreshment-row {
   display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px;
-  align-items: center; padding: 12px 8px; border-bottom: 2px dashed var(--rule);
+  align-items: center; padding: 8px; border-bottom: 2px dashed var(--rule);
   min-width: 0; min-height: 0;
 }
 .refreshment-copy { min-width: 0; }
@@ -191,6 +191,7 @@ html, body {
 }
 .refreshment-copy p { margin-top: 10px; }
 .refreshment-copy .drink-description { font-size: 24px; }
+.refreshment-copy p[data-compact-description] { font-size: 22px; }
 .cup-price { font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
 .menu-quadrants .item-price { font-size: 48px; }
 .refreshment-photo-space { height: 180px; }
@@ -227,7 +228,7 @@ html, body {
 .scoop-prices dt { font: 700 26px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-prices dd { margin: 3px 0 0; }
 .scoop-price { font: 700 44px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
-.scoop-addons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 10px 0 0; margin: 0; list-style: none; border-top: 2px dashed var(--rule); text-align: center; }
+.scoop-addons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; padding: 10px 0 0; margin: 0; list-style: none; border-top: 2px dashed var(--rule); text-align: center; }
 .scoop-addons li { display: grid; gap: 3px; font: 700 24px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-addon-price { font: 700 32px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
 .build-section {
