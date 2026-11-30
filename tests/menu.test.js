@@ -119,7 +119,7 @@ test('screen 1 renders four sections with the complete waffle and customization 
     assert.ok(html.includes(`<p>${note}</p>`), `Missing waffle description: ${note}`);
   }
   assert.ok(html.includes('<p>Strawberries, Milk Chocolate</p>'));
-  assert.ok(html.includes('<p>Strawberries, Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios</p>'));
+  assert.ok(html.includes('<p data-compact-description>Strawberries, Milk Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios</p>'));
   assert.ok(html.includes('<p class="drink-description">Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping</p>'));
   const sauces = ['Nutella', 'Dark Chocolate', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'];
   const toppings = ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&amp;Ms', 'Sprinkles'];

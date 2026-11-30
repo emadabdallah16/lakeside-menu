@@ -191,6 +191,7 @@ html, body {
 }
 .refreshment-copy p { margin-top: 10px; }
 .refreshment-copy .drink-description { font-size: 24px; }
+.refreshment-copy p[data-compact-description] { font-size: 22px; }
 .cup-price { font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
 .menu-quadrants .item-price { font-size: 48px; }
 .refreshment-photo-space { height: 180px; }

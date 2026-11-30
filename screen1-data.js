@@ -12,7 +12,8 @@ window.LAKESIDE_MENU = {
       },
       {
         name: 'Dubai Chocolate Strawberry Cup', price: '$13',
-        note: 'Strawberries, Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios',
+        note: 'Strawberries, Milk Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
+        compactDescription: true,
         image: 'assets/pistachio-strawberry-cup-photo.png'
       }
     ],

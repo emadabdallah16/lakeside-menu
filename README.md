@@ -42,8 +42,9 @@ All small descriptions, sauce/topping choices, footer copy, and scoop add-on nam
 use **bold (700)** text on both TVs for distance readability. Build-your-own waffle
 headings read **Sauces (Up to 2 + 1 Drizzle)** and **Toppings (Up to 3)**. The
 `recommendedSauces` list marks sauce names with a brick-red star explained by the
-legend below the sauce list. Keep the existing font families and sizes when editing
-copy, and keep full item and ingredient names on one line whenever they fit.
+legend below the sauce list. Keep the existing font families and sizes for routine
+copy edits, and keep full item and ingredient names on one line whenever they fit.
+The Dubai Chocolate Strawberry Cup description uses 22px type to fit two lines.
 
 ## Local preview and checks
 

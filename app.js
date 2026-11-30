@@ -48,7 +48,7 @@
                 ${item.sticker ? `<span class="menu-sticker winter-sticker">${esc(item.sticker)}</span>` : ''}
                 ${price(item.price, index < data.cups.length ? 'cup-price' : 'item-price')}
               </div>
-              <p${item === data.drink ? ' class="drink-description"' : ''}>${esc(item.note)}</p>
+              <p${item === data.drink ? ' class="drink-description"' : ''}${item.compactDescription ? ' data-compact-description' : ''}>${esc(item.note)}</p>
             </div>
           </article>`).join('')}
         </section>
