@@ -7,12 +7,12 @@ window.LAKESIDE_MENU = {
     cups: [
       {
         name: 'Belgian Chocolate Strawberry Cup', price: '$9',
-        note: 'Strawberries & Belgian Milk Chocolate',
+        note: 'Strawberries, Milk Chocolate',
         image: 'assets/chocolate-strawberry-cup-photo.png'
       },
       {
         name: 'Dubai Chocolate Strawberry Cup', price: '$13',
-        note: 'Strawberries, Belgian Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios',
+        note: 'Strawberries, Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios',
         image: 'assets/pistachio-strawberry-cup-photo.png'
       }
     ],
@@ -41,7 +41,7 @@ window.LAKESIDE_MENU = {
       options: [
         { name: 'Belgian', note: 'Milk Chocolate, Oreo Crumb, White Drizzle', price: '$6' },
         { name: 'Biscoff', note: 'Biscoff Sauce, Biscoff Crumb, White Drizzle', price: '$6' },
-        { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Sauce, Kataifi, Crushed\u00a0Pistachios', price: '$7' }
+        { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios', price: '$7' }
       ]
     },
     buildYourOwn: {
@@ -52,7 +52,7 @@ window.LAKESIDE_MENU = {
       name: 'Build-Your-Own Waffle Stick', price: '$7.5',
       sauces: [
         'Milk Chocolate', 'White Chocolate', 'Nutella',
-        'Dark Chocolate', 'Pistachio', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'
+        'Dark Chocolate', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'
       ],
       recommendedSauces: ['Milk Chocolate', 'White Chocolate'],
       recommendationLabel: 'Recommended',
