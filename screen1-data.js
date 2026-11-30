@@ -12,13 +12,13 @@ window.LAKESIDE_MENU = {
       },
       {
         name: 'Dubai Chocolate Strawberry Cup', price: '$13',
-        note: 'Strawberries, Belgian Milk Chocolate, Pistachio Cream, Kataifi',
+        note: 'Strawberries, Belgian Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios',
         image: 'assets/pistachio-strawberry-cup-photo.png'
       }
     ],
     drink: {
       name: 'Sahlab', price: '$4',
-      note: 'Warm, rich Mediterranean milk drink with cinnamon, coconut and pistachio topping',
+      note: 'Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping',
       sticker: 'Perfect for Winter!',
       image: 'assets/sahlab.png'
     },
@@ -33,7 +33,6 @@ window.LAKESIDE_MENU = {
       ],
       addons: [
         { name: 'Waffle cone', price: '+$1.5' },
-        { name: 'Fudge', price: '+$1' },
         { name: 'Toppings (up to 3)', price: '+$1.5' }
       ]
     },
@@ -42,7 +41,7 @@ window.LAKESIDE_MENU = {
       options: [
         { name: 'Belgian', note: 'Milk Chocolate, Oreo Crumb, White Drizzle', price: '$6' },
         { name: 'Biscoff', note: 'Biscoff Sauce, Biscoff Crumb, White Drizzle', price: '$6' },
-        { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Sauce, Kataifi, Crushed Pistachios', price: '$7' }
+        { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Sauce, Kataifi, Crushed\u00a0Pistachios', price: '$7' }
       ]
     },
     buildYourOwn: {
@@ -57,7 +56,7 @@ window.LAKESIDE_MENU = {
       ],
       recommendedSauces: ['Milk Chocolate', 'White Chocolate'],
       recommendationLabel: 'Recommended',
-      toppings: ['Oreo Crumb', 'Biscoff Crumb', 'Pistachio', 'Marshmallow', 'M&Ms', 'Sprinkles']
+      toppings: ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&Ms', 'Sprinkles']
     }
   }
 };

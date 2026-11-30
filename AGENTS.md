@@ -123,7 +123,9 @@ make necessary typography adjustments at the shared component level and check bo
   gap between content columns. Keep generous whitespace and TV-distance readability.
 - Keep item names and prices aligned on a shared heading row, descriptions below,
   and illustrations beside the copy. Prices must remain fully visible and unbroken.
-  Allow long names to wrap without colliding with adjacent rows or artwork.
+  Keep full item and ingredient names on one line whenever they fit at the existing
+  type size. Wrap between whole ingredient names where possible. When a long item name
+  must wrap, leave enough space to clear adjacent rows and artwork.
 - Screen 2 printed tilt pattern: brand bar, heading, and footer at -2 degrees;
   feature panel at -3 degrees; menu list at +2 degrees; feature price label at
   +5 degrees. Check transformed edges for clipping.

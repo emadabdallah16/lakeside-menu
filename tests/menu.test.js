@@ -115,12 +115,15 @@ test('screen 1 renders four sections with the complete waffle and customization 
   assert.equal((html.match(/<section /g) || []).length, 4);
   assert.equal((html.match(/<img /g) || []).length, 4, 'two cups, one drink, and one shared waffle photo');
   for (const name of ['Belgian', 'Biscoff', 'Dubai Chocolate']) assert.ok(html.includes(`<h3>${name}</h3>`));
-  for (const note of ['Milk Chocolate, Oreo Crumb, White Drizzle', 'Biscoff Sauce, Biscoff Crumb, White Drizzle', 'Milk Chocolate, Pistachio Sauce, Kataifi, Crushed Pistachios']) {
+  for (const note of ['Milk Chocolate, Oreo Crumb, White Drizzle', 'Biscoff Sauce, Biscoff Crumb, White Drizzle', 'Milk Chocolate, Pistachio Sauce, Kataifi, Crushed\u00a0Pistachios']) {
     assert.ok(html.includes(`<p>${note}</p>`), `Missing waffle description: ${note}`);
   }
+  assert.ok(html.includes('<p>Strawberries, Belgian Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios</p>'));
+  assert.ok(html.includes('<p class="drink-description">Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping</p>'));
   const sauces = ['Nutella', 'Dark Chocolate', 'Pistachio', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'];
-  const toppings = ['Oreo Crumb', 'Biscoff Crumb', 'Pistachio', 'Marshmallow', 'M&amp;Ms', 'Sprinkles'];
-  for (const choice of [...sauces, ...toppings]) assert.ok(html.includes(`<li>${choice}</li>`), `Missing choice: ${choice}`);
+  const toppings = ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&amp;Ms', 'Sprinkles'];
+  for (const choice of sauces) assert.ok(html.includes(`<li>${choice}</li>`), `Missing sauce: ${choice}`);
+  assert.ok(html.includes(`<ul>${toppings.map(choice => `<li>${choice}</li>`).join('')}</ul>`));
   assert.ok(html.includes('<h3><span class="customization-heading-label">Sauces</span> (Up to 2 + 1 Drizzle)</h3>'));
   assert.ok(html.includes('<h3><span class="customization-heading-label">Toppings</span> (Up to 3)</h3>'));
   assert.ok(html.includes('class="section-title">Ice Cream</h2>'));
@@ -141,9 +144,9 @@ test('scoops include all confirmed serving sizes, add-ons, and the requested cap
     ['2 Scoops', '$6.99'],
     ['3 Scoops', '$8.99']
   ]);
-  for (const [label, amount] of [['Waffle cone', '+$1.5'], ['Fudge', '+$1'], ['Toppings (up to 3)', '+$1.5']]) {
-    assert.ok(html.includes(`<span>${label}</span><span class="scoop-addon-price">${amount}</span>`));
-  }
+  const addons = Array.from(html.matchAll(/<li><span>([^<]+)<\/span><span class="scoop-addon-price">([^<]+)<\/span><\/li>/g),
+    ([, label, amount]) => [label, amount]);
+  assert.deepEqual(addons, [['Waffle cone', '+$1.5'], ['Toppings (up to 3)', '+$1.5']]);
   assert.ok(html.includes('Best-Priced Scoops in Sylvan Lake!'));
   assert.equal((html.match(/class="refreshment-row"/g) || []).length, 3);
   assert.ok(!render({path:'/screen2.html'}).stage.innerHTML.includes('scoops-section'));
