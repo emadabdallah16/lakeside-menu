@@ -12,8 +12,8 @@ Routine content edits should use the existing design without restyling component
 - `app.js` renders both menus and handles viewport scaling and fullscreen controls.
 - `menu-data.js` owns menu names, descriptions, prices, and artwork paths.
   Screen 1 uses `cups`, `drink`, `scoops` (sizes, add-ons, and caption),
-  `waffles.options`, and `buildYourOwn` (sauces and toppings); screen 2 uses
-  `feature`, `cards`, and `footer`.
+  `waffles.options`, and `buildYourOwn`; screen 2 uses `photos`, `options`,
+  `price`, and `buildYourOwn`. Both build-your-own sections share `waffleChoices` for sauces and toppings.
 - `screen1.html` and `screen2.html` are the TV entry points. `index.html` defaults
   to TV 1 and supports `?screen=2`.
 - `assets/README.md` records illustration provenance and prompts.
@@ -41,20 +41,20 @@ colors or a new accent palette as part of an ordinary menu edit.
 | --- | --- | --- |
 | `--paper` | `#E8E0C0` | Page and canvas background |
 | `--ink` | `#12364A` | Deep blue primary text, rules, and line art |
-| `--panel` | `#DED1AC` | Light warm feature panel background |
+| `--panel` | `#DED1AC` | Light warm scoop and photo panel background |
 | `--brick` | `#782E24` | Dark brick item prices and restrained accents |
 | `--seafoam` | `#397A73` | Secondary decorative accent; not menu text |
-| `--ochre` | `#E4AC55` | Feature price label background |
-| `--price-ink` | `#38251B` | Dark brown feature price text |
+| `--ochre` | `#E4AC55` | Scoop caption and photo backdrop |
+| `--price-ink` | `#38251B` | Dark brown text on ochre |
 | `--rule` | `#12364A70` | Translucent blue dashed item dividers |
 
-Use `--price-ink` on `--ochre` for the feature price and `--rule` for dashed item
+Use `--price-ink` on `--ochre` for the scoop caption and `--rule` for dashed item
 dividers. Keep these supporting treatments consistent, including SVG accents.
 Keep menu copy on solid backgrounds; texture belongs on artwork. Preserve readable
 contrast, and do not use an accent color as the sole way to convey information.
 Target at least **7:1** computed sRGB contrast for all menu text and prices on
 their actual backgrounds, even large text. Current pairs are approximately 9.6:1
-for ink on paper, 8.4:1 for ink on the feature panel, 7.16:1 for brick on paper,
+for ink on paper, 8.4:1 for ink on the scoop panel, 7.16:1 for brick on paper,
 and 7.13:1 for price ink on ochre. These are design targets, not a guarantee of
 readability on a particular TV; check the physical display under store lighting.
 Keep the paper background aligned with existing artwork. Prefer darker text to
@@ -70,30 +70,23 @@ Preserve these font stacks and roles. Sizes below are CSS pixels on the native
 | Role | Font stack | Existing treatment |
 | --- | --- | --- |
 | Brand name | `'Times New Roman', Times, serif` | Bold italic, 84px, line-height .95, tracking -4px |
-| Screen 2 main menu heading | `'Times New Roman', Times, serif` | Bold italic, 132px, line-height 1.1, tracking -6px |
-| Feature name | `'Times New Roman', Times, serif` | Bold italic, 52px, line-height 1.15, tracking -1.5px |
-| Menu item name | `Helvetica, Arial, sans-serif` | Bold, 48px, line-height 1.08, tracking -1.5px |
-| Feature description | `'Courier New', Courier, monospace` | Bold, 24px, line-height 1.3 |
-| Item description | `'Courier New', Courier, monospace` | Bold, 28px, line-height 1.3 |
-| Footer | `'Courier New', Courier, monospace` | Bold, 28px, line-height 1.2 |
-| Item price | `'Times New Roman', Times, serif` | Bold, 44px, line-height 1 |
-| Feature price | `'Times New Roman', Times, serif` | Bold, 88px, line-height 1, tracking -5px |
-| Screen 1 section heading | `'Times New Roman', Times, serif` | Bold italic, 56px, line-height 1.1, tracking -1.5px |
+| Section and screen 2 menu headings | `'Times New Roman', Times, serif` | Bold italic, 56px, line-height 1.1, tracking -1.5px |
 | Screen 1 cup name | `'Times New Roman', Times, serif` | Bold italic, 48px, line-height 1.04, tracking -1px |
-| Screen 1 waffle option | `Helvetica, Arial, sans-serif` | Bold, 44px, line-height 1.1, tracking -1px |
-| Screen 1 descriptions and choices | `'Courier New', Courier, monospace` | Bold, 26px |
-| Screen 1 prices | `'Times New Roman', Times, serif` | Bold, 48px, brick on paper |
+| Waffle option | `Helvetica, Arial, sans-serif` | Bold, 44px, line-height 1.1, tracking -1px |
+| Customization headings | `Helvetica, Arial, sans-serif` | Bold, line-height 1.15; 30px on screen 1, 44px for screen 2's flavor prompt, and 36px for its sauce and topping prompts |
+| Descriptions and choices | `'Courier New', Courier, monospace` | Bold, 26px |
+| Item prices | `'Times New Roman', Times, serif` | Bold, 48px, brick on paper |
 | Scoop panel heading | `'Times New Roman', Times, serif` | Bold italic, 52px |
 | Scoop sizes and add-ons | `Helvetica, Arial, sans-serif` | Bold 26px sizes; bold 24px add-on names |
 | Scoop prices | `'Times New Roman', Times, serif` | Bold 44px sizes; 32px add-ons; blue on panel |
 | Scoop caption | `Helvetica, Arial, sans-serif` | Bold 24px, dark brown on ochre |
 
-All small menu descriptions, choices, footer copy, and add-on names use weight 700
-for TV-distance readability. Keep waffle customization headings as **Sauces** and
-**Toppings**, without quantity qualifiers; the scoop add-on retains its own wording.
+All small menu descriptions, choices, and add-on names use weight 700
+for TV-distance readability. Screen 1 uses **Sauces** and **Toppings** for waffle
+customization. Screen 2 uses three numbered steps. Step 1 displays only the flavor
+prompt, and Step 3 specifies **(up to 3)**.
 The default body font is `Helvetica, Arial, sans-serif`. Setup controls use the same
-sans-serif stack at bold 18px. Preserve the heading's subtle brick/seafoam offset
-text shadow at only +/-1px on the native canvas to limit colored fringes.
+sans-serif stack at bold 18px.
 Do not substitute a new font or reduce type sizes to squeeze in more
 content. First refine spacing or line breaks while preserving the item's meaning;
 make necessary typography adjustments at the shared component level and check both TVs.
@@ -115,25 +108,23 @@ make necessary typography adjustments at the shared component level and check bo
   row gap. Sauces use two text columns; toppings use one.
 - Both TVs display **Lakeside Convenience** as the brand, with the brand bar
   shifted upward 12px. Do not reintroduce the former top-right subtitle.
-- Screen 2 retains the brand bar, large menu heading, left feature panel,
-  four-row right menu list, and footer. If content requires a different count,
-  deliberately adapt and verify the layout; the classic list grid assumes four rows.
-- Screen 2 spacing baseline: canvas padding 64px vertically and
-  80px horizontally, 32px between major rows, a 600px feature column, and an 80px
-  gap between content columns. Keep generous whitespace and TV-distance readability.
+- Screen 2 uses the same brand bar and column widths as screen 1. Its 520px top
+  row shows the two bubble waffle photos side-by-side in the left panel and lists the
+  three named options under the menu heading on the right. A single photo centers in the panel.
+  Below a 28px gap, the full-width Build-Your-Own Bubble Waffle section uses three
+  groups for flavor, sauce, and toppings. A double rule leads into this section.
 - Keep item names and prices aligned on a shared heading row, descriptions below,
   and illustrations beside the copy. Prices must remain fully visible and unbroken.
   Allow long names to wrap without colliding with adjacent rows or artwork.
-- Screen 2 printed tilt pattern: brand bar, heading, and footer at -2 degrees;
-  feature panel at -3 degrees; menu list at +2 degrees; feature price label at
-  +5 degrees. Check transformed edges for clipping.
-- Screen 1 keeps the brand bar and waffle heading at -2 degrees and the scoop
-  panel at -1 degree; the denser product copy and choice lists remain level.
+  Screen 2 places each section price inline immediately after its heading text.
+- Both screens keep the brand bar and waffle heading at -2 degrees. The scoop
+  and bubble waffle photo panels tilt -1 degree. Keep dense product copy and
+  choice lists level and check transformed edges for clipping.
 - The user-requested **Best-Priced Scoops in Sylvan!** caption floats visually
   above the scoop panel's upper-right edge, at a 4-degree tilt. Keep it stationary,
   readable, and clear of product copy, prices, and the adjacent sections.
-- Retain dashed item dividers and the double-rule footer. Add new elements by
-  extending these patterns rather than inventing a separate card or label system.
+- Retain dashed item dividers and the double rule above each build-your-own section.
+  Extend these patterns for new elements.
 - Keep fullscreen setup controls outside the scaled canvas, keyboard accessible,
   and hidden when idle or in fullscreen, as currently implemented.
 
@@ -149,18 +140,17 @@ ochre or seafoam oval backdrops and subtle offset ink dots behind the four photo
 The stacked cup and Sahlab rows use 180px photo areas with 180px-wide, 196px-high
 backdrops. Preserve full photo coverage through the wobble without overlapping
 copy or prices. The waffle retains its taller 140px-wide backdrop.
-Photos sway between -1.2 and +1.2 degrees over ten seconds
-with staggered timing; preserve their display scale when animating. Disable this
-motion for `prefers-reduced-motion`. Preserve multiply blending and halftone on screen 2 illustrations,
-and keep all texture away from text.
-Record new or replacement artwork provenance in `assets/README.md`. Screen 2 images
-are illustrative placeholders; do not describe them as photos of actual servings.
-Screen 1 photos have AI edits and reconstructed details; preserve that provenance.
+Screen 2 follows the same photo treatment with 292px-wide ochre and seafoam
+backdrops. The two cutouts tilt outward by four degrees relative to the photo
+panel. Keep all texture away from text.
+Record new or replacement artwork provenance in `assets/README.md`.
+The photos on both screens have AI edits and reconstructed details. Preserve that provenance.
 The lighthouse is a simplified motif, not the official store logo.
 
-Keep motion gentle: the existing dessert animation rocks between -2 and +2 degrees
-over seven seconds with staggered timing. Animate artwork only; menu text and prices
-must stay still. Preserve the `prefers-reduced-motion` override for all animations.
+Photos sway by 1.2 degrees to either side of their resting angles over ten seconds,
+with staggered timing.
+Preserve their display scale during animation, keep menu text and prices stationary,
+and preserve the `prefers-reduced-motion` override.
 Keep decorative image alt text empty when adjacent text supplies the information;
 retain semantic headings and accessible labels.
 
@@ -181,7 +171,7 @@ For menu content, code, style, or artwork changes:
 2. Serve locally with `python -m http.server 8000 --bind 127.0.0.1`. Inspect both
    `/screen1.html` and `/screen2.html` at 1920 × 1080 and a smaller 16:9 viewport
    such as 1280 × 720. Check a different aspect ratio when modifying canvas fitting.
-3. Check long names, description wrapping, every visible price, footer spacing,
+3. Check long names, description wrapping, every visible price, customization spacing,
    artwork overlap, and tilted edges. Confirm both screens use the same design system.
 4. For motion or control changes, check reduced motion, keyboard focus, and
    fullscreen entry/exit as applicable.

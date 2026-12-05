@@ -21,9 +21,9 @@ html, body {
 /* Compose at 1080p; app.js fits this entire canvas to either TV. */
 #stage {
   position: fixed; top: 0; left: 0; width: 1920px; height: 1080px;
-  padding: 64px 80px; overflow: hidden; transform-origin: top left;
+  padding: 28px 44px; overflow: hidden; transform-origin: top left;
   background: var(--paper); display: grid;
-  grid-template-rows: 92px 140px minmax(0, 1fr) 76px; gap: 32px;
+  grid-template-rows: 80px minmax(0, 1fr); gap: 20px;
 }
 /* Keep setup controls outside the scaled menu, including on smaller TV viewports. */
 .fullscreen-toggle {
@@ -49,99 +49,12 @@ html, body {
   font: italic 700 84px/.95 'Times New Roman', Times, serif;
   letter-spacing: -4px;
 }
-.menu-heading {
-  align-self: center; margin: 0; padding-left: 6px;
-  font: italic 700 132px/1.1 'Times New Roman', Times, serif;
-  letter-spacing: -6px; text-shadow: 1px 0 var(--brick), -1px 0 var(--seafoam);
-  transform: rotate(-2deg);
-}
-.menu-heading span { white-space: nowrap; }
-.content {
-  display: grid; grid-template-columns: 600px minmax(0, 1fr);
-  gap: 80px; min-height: 0; padding: 0 18px;
-}
-.feature {
-  min-width: 0; position: relative; background: var(--panel);
-  padding: 30px 34px; transform: rotate(-3deg);
-}
-.feature-copy { position: relative; z-index: 2; }
-.feature h2 {
-  margin: 0; max-width: 520px;
-  font: italic 700 52px/1.15 'Times New Roman', Times, serif;
-  letter-spacing: -1.5px;
-}
-.feature p {
-  max-width: 520px; margin: 14px 0 0;
-  font: 700 24px/1.3 'Courier New', Courier, monospace;
-}
-.feature-art {
-  position: absolute; bottom: 6px; right: 14px; width: 410px; height: 370px;
-}
-.feature-art img {
-  display: block; width: 100%; height: 100%; object-fit: contain;
-  mix-blend-mode: multiply;
-  transform-origin: 50% 80%;
-  animation: dessert-rock 7s ease-in-out infinite;
-}
-.screen2 .feature-art { height: 340px; }
-/* A printed halftone finish, kept away from the menu text. */
-.feature-art::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18;
-  background: radial-gradient(var(--ink) .7px, transparent 1px) 0 0 / 5px 5px;
-}
-.feature-price {
-  position: absolute; z-index: 3; left: 22px; bottom: 30px;
-  padding: 18px 24px 14px; color: var(--price-ink); background: var(--ochre);
-  font: 700 88px/1 'Times New Roman', Times, serif;
-  letter-spacing: -5px; transform: rotate(5deg);
-}
-.menu-list {
-  display: grid; grid-template-rows: repeat(4, minmax(0, 1fr));
-  min-width: 0; min-height: 0; padding: 0 10px; transform: rotate(2deg);
-}
-.menu-item {
-  min-width: 0; display: flex; align-items: center; gap: 20px;
-  padding: 10px 0; border-bottom: 2px dashed var(--rule);
-}
-.item-copy { flex: 1; min-width: 0; }
-.item-art { display: block; flex: 0 0 120px; width: 120px; height: 120px; object-fit: contain; mix-blend-mode: multiply; }
-.dessert-wobble { transform-origin: 50% 80%; animation: dessert-rock 7s ease-in-out infinite; }
-.menu-item:nth-child(2) .item-art { animation-delay: -1.8s; }
-.menu-item:nth-child(3) .item-art { animation-delay: -3.6s; }
-.menu-item:nth-child(4) .item-art { animation-delay: -5.4s; }
-.footer-art { flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; animation-delay: -2.7s; }
-.footer-item:nth-child(2) .footer-art { animation-delay: -4.5s; }
-@keyframes dessert-rock {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dessert-wobble, .feature-art img { animation: none; }
-}
-.item-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.menu-item h2 {
-  margin: 0; font: 700 48px/1.08 Helvetica, Arial, sans-serif; letter-spacing: -1.5px;
-}
-.menu-item p { margin: 12px 0 0; font: 700 28px/1.3 'Courier New', Courier, monospace; }
-.item-price { flex: 0 0 auto; font: 700 44px/1 'Times New Roman', Times, serif; color: var(--brick); }
-.menu-footer {
-  display: flex; align-items: center; gap: 64px; margin: 0 4px; padding: 16px 8px 0;
-  border-top: 4px double var(--ink); transform: rotate(-2deg);
-  font: 700 28px/1.2 'Courier New', Courier, monospace;
-}
-.footer-item { display: flex; align-items: center; gap: 18px; }
-.footer-price { white-space: nowrap; font-weight: 700; }
-
-/* Screen 1: four departments, with product photography kept in natural color. */
+.item-price { flex: 0 0 auto; font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-#stage.screen1 {
-  padding: 28px 44px;
-  grid-template-rows: 80px minmax(0, 1fr); gap: 20px;
-}
-.menu-quadrants {
+.menu-quadrants, .bubble-menu-top {
   display: grid; grid-template-columns: 824px minmax(0, 1fr);
   gap: 48px;
   min-width: 0; min-height: 0;
@@ -150,14 +63,15 @@ html, body {
 .left-menu-column { grid-template-rows: minmax(0, 7fr) minmax(0, 3fr); }
 .right-menu-column { grid-template-rows: 490px minmax(0, 1fr); }
 .menu-quadrants section { min-width: 0; min-height: 0; }
-.menu-quadrants p { margin: 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
+.menu-quadrants p, .waffle-options p { margin: 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
 .section-title {
   margin: 0; font: italic 700 56px/1.1 'Times New Roman', Times, serif;
   letter-spacing: -1.5px;
 }
 .product-photo {
   display: block; object-fit: contain; mix-blend-mode: normal;
-  transform: scale(var(--photo-scale, 1.06)); transform-origin: 50% 80%;
+  transform: scale(var(--photo-scale, 1.06)) rotate(var(--photo-angle, 0deg));
+  transform-origin: 50% 80%;
   animation: photo-sway 10s ease-in-out infinite;
 }
 .photo-backdrop { position: relative; isolation: isolate; min-height: 0; }
@@ -175,8 +89,8 @@ html, body {
 .waffle-photo-space::before, .waffle-photo-space::after { width: 140px; }
 .waffle-photo-space::before { background: var(--seafoam); opacity: .35; }
 @keyframes photo-sway {
-  0%, 100% { transform: scale(var(--photo-scale, 1.06)) rotate(-1.2deg); }
-  50% { transform: scale(var(--photo-scale, 1.06)) rotate(1.2deg); }
+  0%, 100% { transform: scale(var(--photo-scale, 1.06)) rotate(calc(var(--photo-angle, 0deg) - 1.2deg)); }
+  50% { transform: scale(var(--photo-scale, 1.06)) rotate(calc(var(--photo-angle, 0deg) + 1.2deg)); }
 }
 .refreshments-section { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .refreshment-row {
@@ -191,7 +105,6 @@ html, body {
 }
 .refreshment-copy p { margin-top: 10px; }
 .cup-price { font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
-.menu-quadrants .item-price { font-size: 48px; }
 .refreshment-photo-space { height: 180px; }
 .refreshment-photo { width: 100%; height: 100%; }
 /* Compensate for the transparent headroom in the Belgian cup cutout. */
@@ -206,7 +119,7 @@ html, body {
 .waffle-options li { padding-bottom: 10px; border-bottom: 2px dashed var(--rule); }
 .option-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .option-heading > h2, .option-heading > h3 { min-width: 0; }
-.waffle-options h3 { margin: 0; font: 700 44px/1.1 Helvetica, Arial, sans-serif; letter-spacing: -1px; }
+.waffle-options h2, .waffle-options h3 { margin: 0; font: 700 44px/1.1 Helvetica, Arial, sans-serif; letter-spacing: -1px; }
 .waffle-options p { margin-top: 8px; }
 .scoops-section { position: relative; padding: 14px 24px; background: var(--panel); transform: rotate(-1deg); }
 .scoops-section .section-title { font-size: 52px; }
@@ -228,7 +141,29 @@ html, body {
 .customization-lists h3 { margin: 0 0 10px; font: 700 30px/1.15 Helvetica, Arial, sans-serif; }
 .customization-lists ul { list-style: none; padding: 0; margin: 0; font: 700 26px/1.3 'Courier New', Courier, monospace; }
 .customization-lists li { break-inside: avoid; margin-bottom: 6px; }
-.sauce-list { columns: 2; column-gap: 24px; }
+.two-column-choices { columns: 2; column-gap: 24px; }
+
+/* Screen 2 shares the waffle typography and double rule with Screen 1. */
+.bubble-menu {
+  display: grid; grid-template-rows: 520px minmax(0, 1fr); gap: 28px;
+  min-width: 0; min-height: 0;
+}
+.bubble-menu-top { grid-template-rows: minmax(0, 1fr); }
+.bubble-photos {
+  display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr); gap: 24px;
+  margin: 12px 8px; padding: 22px; background: var(--panel); transform: rotate(-1deg);
+}
+.bubble-photo { width: 100%; height: 100%; min-height: 0; --photo-angle: -4deg; }
+.bubble-photos .photo-backdrop::before, .bubble-photos .photo-backdrop::after { width: 292px; }
+.bubble-photos .photo-backdrop:nth-child(2)::before { background: var(--seafoam); opacity: .5; }
+.bubble-photos .photo-backdrop:nth-child(2) .bubble-photo { --photo-angle: 4deg; animation-delay: -5s; }
+.bubble-menu .waffle-options > li { display: flex; flex-direction: column; justify-content: center; }
+.bubble-menu .customization-lists { grid-template-columns: 1fr 1.13fr 1fr; }
+.bubble-menu .customization-lists h3:not(.flavor-step) { font-size: 36px; }
+.customization-lists .flavor-step { max-width: 500px; font-size: 44px; text-wrap: balance; }
+.bubble-menu .customization-lists > div + div { border-left: 2px dashed var(--rule); padding-left: 30px; }
+
 @media (prefers-reduced-motion: reduce) {
   .product-photo { animation: none; }
 }

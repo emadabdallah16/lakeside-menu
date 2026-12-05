@@ -57,10 +57,9 @@ test('all entry points select the intended TV and its complete menu', () => {
   for (const options of [{ path: '/screen2.html' }, { search: '?screen=2' }]) {
     const { stage } = render(options);
     assert.equal(stage.className, 'screen2');
-    for (const name of ['Dubai Chocolate Cup', 'Chocolate Strawberry Cup', 'Dubai Ice Cream', 'Milkshakes', 'Hot Chocolate &amp; Sahlab']) {
+    for (const name of ['Ice Cream Bubble Waffle', 'Triple Chocolate Crunch', 'Oreo Avalanche', 'Biscoff Caramel Crunch', 'Build-Your-Own Bubble Waffle']) {
       assert.ok(stage.innerHTML.includes(name));
     }
-    assert.ok(!stage.innerHTML.includes('Bubble Waffle Cup'));
   }
 });
 
@@ -76,9 +75,18 @@ test('only confirmed prices appear; new prices can be added through menu data', 
   assert.ok(!first.includes('CONVENIENCE / DESSERT BAR'));
   assert.ok(!first.includes('null'));
   const second = render({ path: '/screen2.html' }).stage.innerHTML;
-  assert.equal((second.match(/\$6\.99/g) || []).length, 5);
-  assert.ok(!second.includes('class="footer-price"'));
+  const nineDollars = '<span class="item-price">$9</span>';
+  assert.ok(second.includes(`Ice Cream Bubble Waffle ${nineDollars}</h1>`));
+  assert.ok(second.includes(`Build-Your-Own Bubble Waffle ${nineDollars}</h2>`));
+  assert.equal((second.match(/class="item-price"/g) || []).length, 2);
   assert.ok(!second.includes('null'));
+  const pricedBubbleWaffles = render({ path: '/screen2.html', edit: menu => {
+    menu.screen2.price = null;
+    menu.screen2.options[0].price = '$10';
+    menu.screen2.buildYourOwn.price = '$11';
+  } }).stage.innerHTML;
+  assert.ok(!pricedBubbleWaffles.includes(nineDollars));
+  for (const amount of ['$10', '$11']) assert.ok(pricedBubbleWaffles.includes(`<span class="item-price">${amount}</span>`));
   const confirmed = render({ edit: menu => {
     menu.screen1.cups[0].price = null;
     menu.screen1.drink.price = '$4.50';
@@ -116,9 +124,10 @@ test('screen 1 renders four sections with the complete waffle and customization 
   for (const name of ['Belgian', 'Biscoff', 'Dubai Chocolate', 'Belgian Milk Chocolate, Oreo Crumb, White Drizzle', 'Biscoff Sauce, Biscoff Crumb, White Drizzle', 'Belgian Milk Chocolate, Pistachio sauce, Kataifi, Crushed Pistachios']) {
     assert.ok(html.includes(name), `Missing waffle option or description: ${name}`);
   }
-  const sauces = ['Milk Chocolate', 'White Chocolate', 'Nutella', 'Dark Chocolate', 'Pistachio', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'];
-  const toppings = ['Oreo Crumb', 'Biscoff Crumb', 'Pistachio', 'Marshmallow', 'M&amp;Ms', 'Sprinkles'];
+  const sauces = ['Milk Chocolate', 'White Chocolate', 'Nutella', 'Dark Chocolate', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'];
+  const toppings = ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&amp;Ms', 'Sprinkles'];
   for (const choice of [...sauces, ...toppings]) assert.ok(html.includes(`<li>${choice}</li>`), `Missing choice: ${choice}`);
+  assert.ok(!html.includes('<li>Pistachio</li>'));
   assert.ok(html.includes('<h3>Sauces</h3>'));
   assert.ok(html.includes('<h3>Toppings</h3>'));
   assert.ok(html.includes('Scoop Ice Cream'));
@@ -136,6 +145,27 @@ test('scoops include all confirmed serving sizes, add-ons, and the requested cap
   assert.ok(html.includes('Best-Priced Scoops in Sylvan!'));
   assert.equal((html.match(/class="refreshment-row"/g) || []).length, 3);
   assert.ok(!render({path:'/screen2.html'}).stage.innerHTML.includes('scoops-section'));
+});
+
+test('screen 2 shows the three recipes and shares TV 1’s customization choices', () => {
+  const { stage, context } = render({ path: '/screen2.html' });
+  const html = stage.innerHTML;
+  for (const description of [
+    'Dutch Chocolate Ice Cream, Milk Chocolate Sauce, Oreo Crumb',
+    'Cookies &amp; Cream Ice Cream, White Chocolate, Oreo Crumb',
+    'French Vanilla Ice Cream, Biscoff Sauce, Caramel Sauce, Biscoff Crumb'
+  ]) assert.ok(html.includes(`<p>${description}</p>`));
+  assert.ok(html.includes('<h3 class="flavor-step">Step 1. Pick an Ice Cream Flavor</h3>'));
+  assert.ok(html.includes('<h3>Step 2. Pick a Sauce</h3>'));
+  assert.ok(html.includes('<h3>Step 3. Pick Toppings (up to 3)</h3>'));
+  for (const choice of ['Dutch Chocolate', 'Cookies &amp; Cream', 'French Vanilla', 'Pistachio']) {
+    assert.ok(!html.includes(`<li>${choice}</li>`));
+  }
+  const { screen1, screen2 } = context.window.LAKESIDE_MENU;
+  for (const group of ['sauces', 'toppings']) assert.equal(screen2.buildYourOwn[group], screen1.buildYourOwn[group]);
+  for (const choice of [...screen1.buildYourOwn.sauces, ...screen1.buildYourOwn.toppings]) {
+    assert.ok(html.includes(`<li>${choice.replaceAll('&', '&amp;')}</li>`), `Missing choice: ${choice}`);
+  }
 });
 
 test('the 1080p canvas fits HD, 4K, and other aspect ratios and responds to resize', () => {
@@ -225,20 +255,24 @@ test('setup controls hide when idle and return on pointer activity', () => {
   assert.equal(result.timeouts.size, 1, 'pointer activity resets the idle timer');
 });
 
-test('all product photos and classic illustrations are local and entry points load local scripts and styles', () => {
-  const { context } = render();
-  for (const screen of ['screen1', 'screen2']) {
-    const menu = context.window.LAKESIDE_MENU[screen];
-    const products = screen === 'screen1'
-      ? [...menu.cups, menu.drink, menu.waffles]
-      : [menu.feature, ...menu.cards, ...menu.footer.filter(item => item.price)];
-    for (const item of products) {
-      assert.ok(item.image, `Missing artwork for ${item.name}`);
-      assert.ok(existsSync(join(directory, item.image)), `Missing ${item.image}`);
-      assert.ok(readFileSync(join(directory, item.image)).length > 0);
-      const html = render({ path: `/${screen}.html` }).stage.innerHTML;
-      assert.ok(html.includes(`src="${item.image}"`));
-    }
+test('product photos and entry-point scripts and styles load from local paths', () => {
+  const { stage, context } = render();
+  const menu = context.window.LAKESIDE_MENU.screen1;
+  for (const item of [...menu.cups, menu.drink, menu.waffles]) {
+    assert.ok(item.image, `Missing artwork for ${item.name}`);
+    assert.ok(existsSync(join(directory, item.image)), `Missing ${item.image}`);
+    assert.ok(readFileSync(join(directory, item.image)).length > 0);
+    assert.ok(stage.innerHTML.includes(`src="${item.image}"`));
+  }
+  const photos = ['assets/chocolate-cookie-bubble-waffle-photo.png', 'assets/caramel-bubble-waffle-photo.png'];
+  for (const image of photos) assert.ok(readFileSync(join(directory, image)).length > 0);
+  for (const count of [0, 1, 2]) {
+    const edit = count < 2 ? menu => { menu.screen2.photos = menu.screen2.photos.slice(0, count); } : undefined;
+    const { stage } = render({ path: '/screen2.html', edit });
+    assert.equal((stage.innerHTML.match(/<img /g) || []).length, count);
+    const positions = photos.slice(0, count).map(image => stage.innerHTML.indexOf(`src="${image}" alt=""`));
+    assert.ok(positions.every(position => position >= 0));
+    if (count === 2) assert.ok(positions[0] < positions[1]);
   }
   for (const file of ['index.html', 'screen1.html', 'screen2.html']) {
     const html = readFileSync(join(directory, file), 'utf8');
