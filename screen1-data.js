@@ -51,13 +51,9 @@ window.LAKESIDE_MENU = {
       toppingHeading: 'Toppings',
       toppingLimit: '(Up to 3)',
       name: 'Build-Your-Own Waffle Stick', price: '$7.5',
-      sauces: [
-        'Milk Chocolate', 'White Chocolate', 'Nutella',
-        'Dark Chocolate', 'Biscoff', 'Caramel', 'Maple Syrup', 'Strawberry'
-      ],
       recommendedSauces: ['Milk Chocolate', 'White Chocolate'],
       recommendationLabel: 'Recommended',
-      toppings: ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&Ms', 'Sprinkles']
+      ...waffleChoices
     }
   }
 };

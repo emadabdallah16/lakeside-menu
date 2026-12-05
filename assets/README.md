@@ -2,13 +2,13 @@
 
 These are decorative AI-generated illustrations for the Retro Parlour menu, not photographs or exact representations of Lakeside servings. Generated with the built-in image generation tool, then resized and encoded as local JPEGs for the TV browser. The menu has no runtime image service dependency.
 
-The photo cutouts documented below are user-supplied images edited with the built-in image generation tool. Screen 1 uses all four photo assets in its four-section menu; screen 2 uses the existing illustrations.
+The photo cutouts documented below are user-supplied images edited with the built-in image generation tool. Screen 1 uses four photos in its four-section menu. Screen 2 uses the two bubble waffle cutouts side-by-side in its upper-left panel. The older illustrations are kept here for reference.
 
 ## Edited photo cutouts
 
 These photo assets are local RGBA PNGs with transparent backgrounds. They were enhanced from the supplied photos using built-in imagegen background extraction and resolution enhancement. Fine detail and areas previously hidden by removed objects may be reconstructed by AI; these are edited images, not unmodified originals. No original image was overwritten. The filenames describe the supplied subjects rather than asserting a serving size.
 
-Use the PNG alpha channel when placing them in the menu. To preserve photographic colors, screen 1 uses normal blending for photos rather than the multiply treatment intended for illustrations. Keep the photos free of halftone overlays; the decorative ovals and dots sit behind them as CSS backdrops. All four photos sway gently by 1.2 degrees over ten seconds with staggered timing, disabled for reduced motion. Review any future placement separately for fit and consistency with the Retro Parlour layout.
+Use the PNG alpha channel and normal blending to preserve photographic colors. The decorative ovals and halftone dots sit behind the photos as CSS backdrops. The cutouts sway gently by 1.2 degrees around their resting angles over ten seconds with staggered timing. The reduced-motion setting keeps the cutouts still at their resting angles.
 
 ### pistachio-strawberry-cup-photo.png
 
@@ -57,6 +57,30 @@ Edit prompt (built-in imagegen; transparent background enabled):
 Refinement prompt (built-in imagegen; transparent background enabled):
 
 > Use case: precise-object-edit. Edit target: the attached high-resolution transparent PNG of a chocolate-drizzled waffle stick in a white paper serving tray. Remove the entire paper tray and all loose crumbs or chocolate smears that were resting on the tray, leaving ONLY the waffle dessert with its attached wooden stick. Keep the crumb topping adhered to the waffle and the existing dark/milk chocolate drizzle. Add a clean, appetizing creamy white drizzle pattern: fine continuous diagonal zigzag ribbons of white chocolate across the length of the waffle, layered over the existing chocolate, realistic raised sauce texture and highlights, leaving plenty of golden waffle and dark chocolate visible. White drizzle stays on the dessert and never extends into the transparent space. Preserve the original long ridged waffle shape, golden baked color, photographic texture, proportions, lighting, near-top-down angle, and wooden stick. Restore any waffle edge that was obscured by the tray naturally. Center vertically with the entire waffle and whole wooden stick visible and a modest transparent margin. Maintain high-resolution photographic quality, ideally at least 1774 pixels tall. Output genuine RGBA alpha transparency. No tray, plate, paper, hand, background, cast shadow, checkerboard pattern, text, new props or other toppings.
+
+### chocolate-cookie-bubble-waffle-photo.png
+
+Source: the first supplied bubble waffle photo, showing chocolate ice cream, dark cookie crumbs, and a pale drizzle in a white paper sleeve. The edit removes the setting and places the waffle in an unbranded brown cardboard cup modeled on the second photo. The final transparent PNG is **1013 × 1552**.
+
+Edit prompt (built-in imagegen with transparent background enabled):
+
+> Use case: background-extraction. Edit target: the attached close-up photograph of a golden folded bubble waffle, one chocolate ice cream scoop, crushed dark sandwich cookies, and ivory drizzle in a plain white paper sleeve. Make a faithful standalone cutout of this exact dessert and sleeve on genuine alpha transparency. Remove the entire room, counter, cookie bowl, loose background crumbs, and any hands or props outside the dessert. Keep the original camera angle, size relationships, silhouette, ice cream texture, individual toppings and drizzle, baked waffle color, and sleeve folds. Complete only the small outer waffle curves and the plain sleeve base where the source hits its crop, so the cutout has clean edges and a small transparent margin on all sides. Preserve the tight portrait presentation and appetizing original lighting. Output one photorealistic RGBA PNG with actual transparency, no cast shadow, artificial backdrop, checkerboard pixels, extra food, text, or redesigned packaging.
+
+Cup-matching prompt (built-in imagegen with the cleaned caramel photo as input 1 and the extracted chocolate waffle as input 2):
+
+> Use case: precise-object-edit and compositing. IMAGE 1 is the actual target canvas. Perform a masked edit of ONLY the upper dessert on image 1. The entire lower 40 percent of image 1, including its alpha and every pixel of the clean tapered cardboard cup, is locked. Preserve precisely the same full cup silhouette, rounded base, rim geometry, paper colour and shading. This is a visual pair with the reference and the cups must be identical in position, width and height. Replace the food over the rim, and only the food, with the chocolate ice cream, ivory drizzle, dark cookie crumb and golden bubble waffle from IMAGE 2. Fit that dessert to the EXISTING smaller opening of IMAGE 1, the cup must never expand to fit it. Ignore the packaging from IMAGE 2. Keep the full product and transparent canvas of image 1. The result must remain a photographic cutout with genuine alpha and a plain unbranded cup.
+
+### caramel-bubble-waffle-photo.png
+
+Source: the second supplied bubble waffle photo, showing a vanilla ice cream scoop with caramel and chocolate drizzle in a kraft paper cup. The edits remove the wall, hand, and round sticker and reconstruct the exposed cup surface. This cup is the visual reference for the chocolate waffle. The final transparent PNG is **1013 × 1552**.
+
+Edit prompt (built-in imagegen with transparent background enabled):
+
+> Use case: background-extraction and precise-object-edit. Edit target: the attached photo of a golden folded bubble waffle holding a vanilla ice cream scoop with chocolate and caramel drizzle, crunchy bits, and pieces of chocolate, in a kraft paper cup. Isolate this exact dessert and its cup on genuine alpha transparency. Completely remove the gray wall and every part of the hand, thumb, fingers, and wrist. Carefully restore only the small parts of the kraft cup edge, lower base, and round black-and-white sticker that the hand covers. Follow the original cup taper, smooth curved base, label geometry, and paper texture. Keep the original waffle silhouette, camera angle, scoop shape, actual toppings and their arrangement, drizzles, colors, and natural photographic lighting. Show the entire dessert and cup with a small transparent margin, upright as photographed. Output one photorealistic RGBA PNG with real alpha, no background fill, checkerboard pixels, floor shadow, new text, extra toppings, or props.
+
+Sticker-removal prompt (built-in imagegen with transparent background enabled):
+
+> Use case: precise-object-edit. Edit target: the attached alpha-transparent PNG cutout of a caramel and chocolate-drizzled vanilla ice cream bubble waffle in a tapered kraft-brown paperboard cup. Remove only the entire round black sticker and its entire white ring. Fill precisely the removed sticker footprint with the same unprinted matte brown kraft paper texture, cylindrical shading and warm lighting visible immediately around the sticker so the cardboard face is completely seamless and blank. Everything outside the sticker area stays visually identical: original cup height, upper rim and bottom widths, straight taper, rounded base, silhouette, angle, position in frame, color, waffle shape, chocolate pieces, caramel and chocolate drizzles, scoop and highlights. This cup will be the exact size and shape reference for a companion product. Preserve the existing portrait framing and keep the full cup and waffle visible, with a modest transparent margin. Deliver one natural photographic PNG with genuine alpha transparency and clean neutral edges, no background, enlarged packaging, label, text, seam, artificial shadow or halo.
 
 ## scoop-illustration.jpg
 

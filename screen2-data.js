@@ -3,21 +3,23 @@
 window.LAKESIDE_MENU = {
   brand: 'Lakeside Convenience',
   screen2: {
-    title: 'Sweet', emphasis: 'creations',
-    feature: {
-      name: 'Dubai Chocolate Cup', price: '$6.99',
-      note: 'Pistachio • crunchy kataifi • chocolate',
-      image: 'assets/dubai-cup-illustration.jpg'
-    },
-    cards: [
-      { image: 'assets/strawberry-cup.png', name: 'Belgian Chocolate Strawberry Cup', note: 'Fresh strawberries + chocolate', price: '$6.99' },
-      { image: 'assets/dubai-ice-cream.png', name: 'Dubai Ice Cream', note: 'Pistachio + kataifi crunch', price: '$6.99' },
-      { image: 'assets/milkshake.png', name: 'Milkshakes', note: 'Nutella • Biscoff • Strawberry • Banana', price: '$6.99' },
-      { image: 'assets/hot-chocolate-sahlab.png', name: 'Hot Chocolate & Sahlab', note: 'Cozy up with something warm', price: '$6.99' }
+    title: 'Ice Cream Bubble Waffle',
+    price: '$9',
+    photos: [
+      'assets/chocolate-cookie-bubble-waffle-photo.png',
+      'assets/caramel-bubble-waffle-photo.png'
     ],
-    footer: [
-      { name: 'Ask about seasonal flavours', price: null },
-      { name: 'Made fresh to order', price: null }
-    ]
+    options: [
+      { name: 'Triple Chocolate Crunch', note: 'Dutch Chocolate Ice Cream, Milk Chocolate Sauce, Oreo Crumb', price: null },
+      { name: 'Oreo Avalanche', note: 'Cookies & Cream Ice Cream, White Chocolate, Oreo Crumb', price: null },
+      { name: 'Biscoff Caramel Crunch', note: 'French Vanilla Ice Cream, Biscoff Sauce, Caramel Sauce, Biscoff Crumb', price: null }
+    ],
+    buildYourOwn: {
+      name: 'Build-Your-Own Bubble Waffle', price: '$9',
+      flavorHeading: 'Step 1. Pick an Ice Cream Flavor',
+      sauceHeading: 'Step 2. Pick a Sauce',
+      toppingHeading: 'Step 3. Pick Toppings (up to 3)',
+      ...waffleChoices
+    }
   }
 };
