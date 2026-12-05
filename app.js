@@ -1,10 +1,8 @@
 (function () {
   'use strict';
 
-  const params = new URLSearchParams(location.search);
-  const screen = params.get('screen') === '2' || location.pathname.endsWith('/screen2.html')
-    ? 'screen2' : 'screen1';
   const menu = window.LAKESIDE_MENU;
+  const screen = menu.screen1 ? 'screen1' : 'screen2';
   const data = menu[screen];
   const root = document.getElementById('stage');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -48,7 +46,11 @@
   }
 
   function renderFourSections() {
-    const build = data.buildYourOwn;
+    const { buildYourOwn } = data;
+    const recommendedSauces = new Set(buildYourOwn.recommendedSauces);
+    const recommendationLabel = esc(buildYourOwn.recommendationLabel);
+    const recommendationStar = '<span class="recommendation-star" aria-hidden="true">★</span>';
+
     return `
     <h1 class="visually-hidden">${esc(data.title)}</h1>
     <main class="menu-quadrants" aria-label="${esc(data.title)}">
@@ -60,14 +62,18 @@
               <img class="product-photo refreshment-photo refreshment-photo-${index}" src="${esc(item.image)}" alt="" decoding="async">
             </div>
             <div class="refreshment-copy">
-              <div class="option-heading"><h2 id="refreshment-${index}">${esc(item.name)}</h2>${price(item.price, index < data.cups.length ? 'cup-price' : 'item-price')}</div>
-              <p>${esc(item.note)}</p>
+              <div class="option-heading">
+                <h2 id="refreshment-${index}">${esc(item.name)}</h2>
+                ${item.sticker ? `<span class="menu-sticker winter-sticker">${esc(item.sticker)}</span>` : ''}
+                ${price(item.price, index < data.cups.length ? 'cup-price' : 'item-price')}
+              </div>
+              <p${item === data.drink ? ' class="drink-description"' : ''}${item.compactDescription ? ' data-compact-description' : ''}>${esc(item.note)}</p>
             </div>
           </article>`).join('')}
         </section>
         <section class="scoops-section" aria-labelledby="scoops-title">
           <h2 id="scoops-title" class="section-title">${esc(data.scoops.name)}</h2>
-          <p class="scoop-caption">${esc(data.scoops.caption)}</p>
+          <p class="menu-sticker scoop-caption">${esc(data.scoops.caption)}</p>
           <dl class="scoop-prices">${data.scoops.sizes.map(item => `
             <div><dt>${esc(item.name)}</dt><dd>${price(item.price, 'scoop-price')}</dd></div>`).join('')}
           </dl>
@@ -85,11 +91,25 @@
         </div>
       </section>
       <section class="build-section" aria-labelledby="build-title">
-        <div class="option-heading"><h2 id="build-title" class="section-title">${esc(build.name)}</h2>${price(build.price, 'item-price')}</div>
+        <div class="option-heading"><h2 id="build-title" class="section-title">${esc(buildYourOwn.name)}</h2>${price(buildYourOwn.price, 'item-price')}</div>
         <div class="customization-lists">
-          ${renderChoices(build.sauceHeading, build.sauces, true)}
-          ${renderChoices(build.toppingHeading, build.toppings)}
+          <div class="sauce-group">
+            <h3><span class="customization-heading-label">${esc(buildYourOwn.sauceHeading)}</span> ${esc(buildYourOwn.sauceLimit)}</h3>
+            <ul class="sauce-list">${buildYourOwn.sauces.map(sauce => {
+              const recommendation = recommendedSauces.has(sauce)
+                ? `&nbsp;${recommendationStar}<span class="visually-hidden"> (${recommendationLabel})</span>`
+                : '';
+              return `<li>${esc(sauce)}${recommendation}</li>`;
+            }).join('')}</ul>
+          </div>
+          <div class="topping-group">
+            <h3><span class="customization-heading-label">${esc(buildYourOwn.toppingHeading)}</span> ${esc(buildYourOwn.toppingLimit)}</h3>
+            <ul>${buildYourOwn.toppings.map(topping => `<li>${esc(topping)}</li>`).join('')}</ul>
+          </div>
         </div>
+        ${buildYourOwn.sauces.some(sauce => recommendedSauces.has(sauce))
+          ? `<p class="recommendation-legend">${recommendationStar} ${recommendationLabel}</p>`
+          : ''}
       </section>
       </div>
     </main>`;
@@ -146,7 +166,10 @@
 
   function updateFullscreen() {
     fullscreenButton.hidden = !requestFullscreen || !!(document.fullscreenElement || document.webkitFullscreenElement);
-    if (!fullscreenButton.hidden) showControls();
+    if (!fullscreenButton.hidden) {
+      fullscreenButton.focus?.();
+      showControls();
+    }
     scale();
   }
 

@@ -10,12 +10,11 @@ Routine content edits should use the existing design without restyling component
 
 - `style.css` owns the shared palette, typography, components, and layout.
 - `app.js` renders both menus and handles viewport scaling and fullscreen controls.
-- `menu-data.js` owns menu names, descriptions, prices, and artwork paths.
+- `screen1-data.js` and `screen2-data.js` own menu names, descriptions, prices, and artwork paths.
   Screen 1 uses `cups`, `drink`, `scoops` (sizes, add-ons, and caption),
   `waffles.options`, and `buildYourOwn`; screen 2 uses `photos`, `options`,
-  `price`, and `buildYourOwn`. Both build-your-own sections share `waffleChoices` for sauces and toppings.
-- `screen1.html` and `screen2.html` are the TV entry points. `index.html` defaults
-  to TV 1 and supports `?screen=2`.
+  `price`, and `buildYourOwn`. Both build-your-own sections share `waffle-choices.js` for sauces and toppings.
+- `screen1.html` and `screen2.html` are the TV entry points. `index.html` opens the chooser and supports `?screen=2`.
 - `assets/README.md` records illustration provenance and prompts.
 - `export_menu.py` produces still PNGs with optional Python/Playwright tooling;
   keep export dependencies in `requirements-export.txt`, outside the static site's runtime.
@@ -71,10 +70,10 @@ Preserve these font stacks and roles. Sizes below are CSS pixels on the native
 | --- | --- | --- |
 | Brand name | `'Times New Roman', Times, serif` | Bold italic, 84px, line-height .95, tracking -4px |
 | Section and screen 2 menu headings | `'Times New Roman', Times, serif` | Bold italic, 56px, line-height 1.1, tracking -1.5px |
-| Screen 1 cup name | `'Times New Roman', Times, serif` | Bold italic, 48px, line-height 1.04, tracking -1px |
-| Waffle option | `Helvetica, Arial, sans-serif` | Bold, 44px, line-height 1.1, tracking -1px |
+| Screen 1 cup, drink, and waffle option names | `'Times New Roman', Times, serif` | Bold italic, 48px, line-height 1.04, tracking -1px |
+| Screen 2 waffle option | `Helvetica, Arial, sans-serif` | Bold, 44px, line-height 1.1, tracking -1px |
 | Customization headings | `Helvetica, Arial, sans-serif` | Bold, line-height 1.15; 30px on screen 1, 44px for screen 2's flavor prompt, and 36px for its sauce and topping prompts |
-| Descriptions and choices | `'Courier New', Courier, monospace` | Bold, 26px |
+| Descriptions and choices | `'Courier New', Courier, monospace` | Bold, 26px; TV 1 uses 24px for Sahlab and 22px for the Dubai Chocolate Strawberry Cup description |
 | Item prices | `'Times New Roman', Times, serif` | Bold, 48px, brick on paper |
 | Scoop panel heading | `'Times New Roman', Times, serif` | Bold italic, 52px |
 | Scoop sizes and add-ons | `Helvetica, Arial, sans-serif` | Bold 26px sizes; bold 24px add-on names |
@@ -82,8 +81,8 @@ Preserve these font stacks and roles. Sizes below are CSS pixels on the native
 | Scoop caption | `Helvetica, Arial, sans-serif` | Bold 24px, dark brown on ochre |
 
 All small menu descriptions, choices, and add-on names use weight 700
-for TV-distance readability. Screen 1 uses **Sauces** and **Toppings** for waffle
-customization. Screen 2 uses three numbered steps. Step 1 displays only the flavor
+for TV-distance readability. Screen 1 uses **Sauces (Up to 2 + 1 Drizzle)** and **Toppings (Up to 3)** for waffle
+customization. Mark recommended sauces with a brick-red star and explain it below the sauce list. Screen 2 uses three numbered steps. Step 1 displays only the flavor
 prompt, and Step 3 specifies **(up to 3)**.
 The default body font is `Helvetica, Arial, sans-serif`. Setup controls use the same
 sans-serif stack at bold 18px.
@@ -97,7 +96,7 @@ make necessary typography adjustments at the shared component level and check bo
   using `app.js`; center it with margins at other aspect ratios. Keep every item
   visible without scrolling, stretching, or cropping.
 - Screen 1 uses a brand bar and **four sections**: both strawberry cups and Sahlab
-  stacked as three photo rows at top left, Scoop Ice Cream at bottom left, the
+  stacked as three photo rows at top left, Ice Cream at bottom left, the
   waffle photo beside three named options at top right, and Build-Your-Own Waffle
   Stick at bottom right. Each cup/drink row has its photo on the left, name and
   price on a shared heading line, and description below. Keep every sauce and topping visible.
@@ -120,9 +119,10 @@ make necessary typography adjustments at the shared component level and check bo
 - Both screens keep the brand bar and waffle heading at -2 degrees. The scoop
   and bubble waffle photo panels tilt -1 degree. Keep dense product copy and
   choice lists level and check transformed edges for clipping.
-- The user-requested **Best-Priced Scoops in Sylvan!** caption floats visually
+- The user-requested **Best-Priced Scoops in Sylvan Lake!** caption floats visually
   above the scoop panel's upper-right edge, at a 4-degree tilt. Keep it stationary,
   readable, and clear of product copy, prices, and the adjacent sections.
+- The **Perfect for Winter!** sticker sits beside Sahlab. Keep it stationary and clear of the drink name and price.
 - Retain dashed item dividers and the double rule above each build-your-own section.
   Extend these patterns for new elements.
 - Keep fullscreen setup controls outside the scaled canvas, keyboard accessible,
@@ -156,7 +156,7 @@ retain semantic headings and accessible labels.
 
 ## Menu content and behavior
 
-Edit menu content in `menu-data.js`; do not duplicate it in HTML or CSS. Preserve
+Edit menu content in `screen1-data.js`, `screen2-data.js`, or `waffle-choices.js`; do not duplicate it in HTML or CSS. Preserve
 confirmed item names, descriptions, prices, and upgrade notation unless asked to
 change them. A `null` or empty price stays hidden. Never invent prices, promotions,
 serving claims, or badges to fill space. Preserve safe text escaping, screen
