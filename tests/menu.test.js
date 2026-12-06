@@ -9,7 +9,7 @@ const app = readFileSync(join(directory, 'app.js'), 'utf8');
 
 
 function render({ path = '/index.html', search = '', width = 1920, height = 1080, edit, editDocument } = {}) {
-  const stage = { style: {} };
+  const stage = { style: {}, querySelectorAll: () => [] };
   const events = {};
   const timers = [];
   const timeouts = new Map();
@@ -157,7 +157,7 @@ test('screen 2 lists both sets of waffle recipes above one shared customization 
   }
   assert.ok(html.includes('<p class="item-description">Pick up to 2 Sauces and 3 Toppings</p>'));
   assert.ok(html.includes('<p class="item-description">Cookies &amp; Cream Ice Cream,\nWhite Chocolate, Oreo Crumb</p>'));
-  assert.ok(html.includes('<p class="item-description">Pick an Ice Cream Flavor, Sauce\u00a0to\u00a0Drizzle, and up to 3 Toppings</p>'));
+  assert.ok(html.includes('<p class="item-description">Pick an Ice Cream Flavor,\nSauce\u00a0to\u00a0Drizzle, and up to 3 Toppings</p>'));
   assert.equal((html.match(/<footer class="customization-lists"/g) || []).length, 1);
   assert.ok(html.indexOf('<footer class="customization-lists"') > html.lastIndexOf('</ol>'));
   const sauceList = html.match(/<ul class="sauce-list">([\s\S]*?)<\/ul>/)[1];

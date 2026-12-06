@@ -149,6 +149,9 @@
   }
 
   root.innerHTML = header + (screen === 'screen1' ? renderCupsAndDrinks() : renderWaffleMenu());
+  const buildYourOwnTitles = screen === 'screen2'
+    ? Array.from(root.querySelectorAll('.waffle-option:last-child .item-name'))
+    : [];
 
   function scale() {
     const width = document.documentElement.clientWidth || innerWidth;
@@ -157,6 +160,17 @@
     const x = Math.max(0, (width - 1920 * ratio) / 2);
     const y = Math.max(0, (height - 1080 * ratio) / 2);
     root.style.transform = `translate(${x}px,${y}px) scale(${ratio})`;
+
+    // Use unscaled box widths to fit wider fallback fonts on TVs.
+    for (const title of buildYourOwnTitles) {
+      title.style.fontSize = '';
+      const available = title.clientWidth;
+      const needed = title.scrollWidth;
+      if (available > 0 && needed > available) {
+        const fontSize = parseFloat(getComputedStyle(title).fontSize);
+        title.style.fontSize = `${Math.floor(fontSize * (available - 2) / needed)}px`;
+      }
+    }
   }
 
   const fullscreenButton = document.getElementById('fullscreen-toggle');

@@ -113,7 +113,10 @@ level and check both TVs after any type-size change.
   shifted upward 12px. Do not reintroduce the former top-right subtitle.
 - Screen 2 places Waffle Sticks on the left and Ice Cream Bubble Waffle on the right
   in equal-width columns. Each column has three named recipes next to one photo,
-  followed by a Build-Your-Own row with its text inset at the same type size.
+  followed by an inset Build-Your-Own row. Keep those titles on one line and
+  reduce their type size only when the rendered font needs more room.
+  Reserve 180px for that row so the bubble waffle description clears the footer,
+  and keep its line break before **Sauce to Drizzle**.
   Show prices alongside each item name and align their right edges within
   each column. Place the
   shared sauce and topping lists beneath both columns in a double-rule footer.
