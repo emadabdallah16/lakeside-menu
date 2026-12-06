@@ -28,6 +28,7 @@ window.LAKESIDE_MENU = {
           name: 'Sahlab',
           note: 'Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping',
           sticker: 'Perfect for Winter!',
+          status: 'Coming Soon!!!',
           image: 'assets/sahlab.png',
           prices: { large: '$4.99' }
         },

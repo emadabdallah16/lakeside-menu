@@ -89,7 +89,9 @@
                         </div>` : ''}
                     </div>
                   </th>
-                  ${drinks.sizes.map(size => `<td class="drink-price">${price(item.prices[size.key], 'item-price')}</td>`).join('')}
+                  ${item.status
+                    ? `<td class="drink-status" colspan="${drinks.sizes.length}"><span class="menu-sticker drink-status-banner">${esc(item.status)}</span></td>`
+                    : drinks.sizes.map(size => `<td class="drink-price">${price(item.prices[size.key], 'item-price')}</td>`).join('')}
                 </tr>`).join('')}
             </tbody>
           </table>
