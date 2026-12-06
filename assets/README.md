@@ -2,13 +2,13 @@
 
 These are decorative AI-generated illustrations for the Retro Parlour menu, not photographs or exact representations of Lakeside servings. Generated with the built-in image generation tool, then resized and encoded as local JPEGs for the TV browser. The menu has no runtime image service dependency.
 
-The photo cutouts documented below are user-supplied images edited with the built-in image generation tool. Screen 1 uses four photos in its four-section menu. Screen 2 uses the two bubble waffle cutouts side-by-side in its upper-left panel. The older illustrations are kept here for reference.
+The photo cutouts documented below are user-supplied images edited with the built-in image generation tool. Screen 1 shows the strawberry cups and Sahlab. Screen 2 shows the tree-shaped waffle stick and caramel bubble waffle. Earlier artwork is kept for reference.
 
 ## Edited photo cutouts
 
 These photo assets are local RGBA PNGs with transparent backgrounds. They were enhanced from the supplied photos using built-in imagegen background extraction and resolution enhancement. Fine detail and areas previously hidden by removed objects may be reconstructed by AI; these are edited images, not unmodified originals. No original image was overwritten. The filenames describe the supplied subjects rather than asserting a serving size.
 
-Use the PNG alpha channel and normal blending to preserve photographic colors. The decorative ovals and halftone dots sit behind the photos as CSS backdrops. The cutouts sway gently by 1.2 degrees around their resting angles over ten seconds with staggered timing. The reduced-motion setting keeps the cutouts still at their resting angles.
+Use the PNG alpha channel and normal blending to preserve photographic colors. The decorative ovals and dots sit behind the photos as CSS backdrops. The photos sway gently by 1.2 degrees over ten seconds with staggered timing and stay still in reduced-motion mode. Review any future placement for fit and consistency with the Retro Parlour layout.
 
 ### pistachio-strawberry-cup-photo.png
 
@@ -38,9 +38,13 @@ Printing removal prompt (built-in imagegen; transparent background enabled):
 
 > Use case: precise-object-edit. Edit target: the attached transparent PNG photograph of the chocolate strawberry dessert cup without a spoon. Remove ONLY the black printed recycling symbol, the 100% text, the two lines of black lettering and the curved black strokes near the bottom front of the plastic cup. Seamlessly restore the natural brown chocolate surface visible through clear plastic in that small region, matching the existing highlights, texture, shading and curvature. Keep everything else unchanged: the entire cup silhouette, base, transparent rim and reflections, all strawberries, chocolate folds and drips, photographic color and texture, camera angle, proportions, composition and high resolution. Do not add a spoon, any text or a logo. Preserve the full cup and the genuine alpha-transparent background, output RGBA PNG at the existing 1033 by 1523 resolution or higher. No backdrop, white fill, checkerboard pattern, new props or shadows.
 
+### london-flag.svg
+
+Original vector artwork for the Belgian Chocolate Strawberry Cup's **London Style!** banner. The rectangular flag adapts the Union Jack to the menu's paper, brick and ink colors. The toothpick is a decorative overlay at the right edge of the cup cutout. [Union Flag design reference](https://www.flaginstitute.org/wp-content/uploads/2024/07/Flying-Flags-in-the-United-Kingdom.pdf#page=5)
+
 ### sahlab.png
 
-Source: user-supplied 1200 × 1200 photograph of sahlab in a clear glass mug, garnished with cinnamon and pistachio slivers. Final edited resolution: **1086 × 1448**. The background and entire glass handle are removed, leaving a smooth handleless glass. The full glass, garnish, and base remain visible. Used in the third row of screen 1's upper-left cup/drink section.
+Source: user-supplied 1200 × 1200 photograph of sahlab in a clear glass mug, garnished with cinnamon and pistachio slivers. Final edited resolution: **1086 × 1448**. The background and entire glass handle are removed, leaving a smooth handleless glass. The full glass, garnish, and base remain visible. Used beside Sahlab in the Drinks column on screen 1.
 
 Edit prompt (built-in imagegen; transparent background enabled):
 
@@ -48,7 +52,7 @@ Edit prompt (built-in imagegen; transparent background enabled):
 
 ### waffle-stick.png
 
-Source: user-supplied 399 × 501 photograph of a chocolate-drizzled waffle stick in a white serving tray, held in front of plants. Final edited resolution: **887 × 1774**. The background, hand, and tray are removed; only the waffle and attached wooden stick remain. Golden waffle tones, chocolate contrast, and clarity are enhanced for TV presentation. At the user's request, a white drizzle pattern has been added over the original chocolate topping; this is an edited presentation, not an unmodified serving photo. Used as the shared photo beside screen 1's three waffle options; the toppings in the image do not depict every listed variant.
+Source: user-supplied 399 × 501 photograph of a chocolate-drizzled waffle stick in a white serving tray, held in front of plants. Final edited resolution: **887 × 1774**. The cutout shows the waffle and its wooden stick. Golden waffle tones, chocolate contrast, and clarity were enhanced for TV presentation. At the user's request, a white drizzle pattern was added over the original chocolate topping. Used for the Screen 2 link in the menu chooser.
 
 Edit prompt (built-in imagegen; transparent background enabled):
 
@@ -57,6 +61,24 @@ Edit prompt (built-in imagegen; transparent background enabled):
 Refinement prompt (built-in imagegen; transparent background enabled):
 
 > Use case: precise-object-edit. Edit target: the attached high-resolution transparent PNG of a chocolate-drizzled waffle stick in a white paper serving tray. Remove the entire paper tray and all loose crumbs or chocolate smears that were resting on the tray, leaving ONLY the waffle dessert with its attached wooden stick. Keep the crumb topping adhered to the waffle and the existing dark/milk chocolate drizzle. Add a clean, appetizing creamy white drizzle pattern: fine continuous diagonal zigzag ribbons of white chocolate across the length of the waffle, layered over the existing chocolate, realistic raised sauce texture and highlights, leaving plenty of golden waffle and dark chocolate visible. White drizzle stays on the dessert and never extends into the transparent space. Preserve the original long ridged waffle shape, golden baked color, photographic texture, proportions, lighting, near-top-down angle, and wooden stick. Restore any waffle edge that was obscured by the tray naturally. Center vertically with the entire waffle and whole wooden stick visible and a modest transparent margin. Maintain high-resolution photographic quality, ideally at least 1774 pixels tall. Output genuine RGBA alpha transparency. No tray, plate, paper, hand, background, cast shadow, checkerboard pattern, text, new props or other toppings.
+
+### waffle-stick-front.png
+
+Source: user-supplied 2000 × 2000 photo of a chocolate-coated waffle stick with white drizzle on a dark plate. The built-in image generator removed the setting and recreated the view with the waffle upright and facing the camera. The cropped handle tip was reconstructed. The final cutout is a transparent **887 × 1774** PNG.
+
+> Use case: background-extraction. Edit the attached photo into a transparent menu cutout of the same waffle stick. Set it upright with the wooden handle at the bottom and the waffle's broad ridged face square to the camera, correcting the source's diagonal angle and perspective. Preserve the long, narrow waffle, milk-chocolate coating, white drizzle on the waffle, and natural food texture. Remove the plate, all sauce on the plate, and the entire setting. Complete the small cropped end of the wooden stick and keep the whole product centered in a portrait frame with a modest transparent margin. Use genuine alpha transparency, clean natural edges, and no background, shadow, props, or text.
+
+### waffle-stick-crumb-front.png
+
+Source: user-supplied 462 × 663 photo of a chocolate-coated waffle stick with golden-brown crumbs in a paper tray. The built-in image generator removed the tray and setting, recreated the upright front-facing view, and completed the cropped handle tip. The final cutout is a transparent **724 × 2172** PNG.
+
+> Use case: background-extraction. Edit the attached photo into a transparent menu cutout of this same crumb-topped waffle stick. Straighten it to a vertical, front-facing view with the wooden handle centered at the bottom, correcting the diagonal angle and mild foreshortening. Preserve the long narrow waffle, its rounded tip, waffle ridges, glossy brown chocolate coating, and the original irregular patches of golden-brown crumbs on top. Keep crumbs attached to the waffle and remove loose crumbs and chocolate on the tray. Remove the white paper tray, hand, counter, equipment, and all background. Complete only the missing cropped end of the wooden handle. Keep the entire waffle and handle in frame, centered on a tall portrait canvas with a small top and bottom margin. Match the natural texture and appearance of the input photo. Export a high-resolution PNG with genuine alpha transparency, clean natural edges, and no added drizzle, ingredients, shadows, props, or text.
+
+### waffle-stick-crumb-tree.png
+
+Source: the edited `waffle-stick-crumb-front.png` cutout and a user-supplied 387 × 516 photo of a plain waffle stick used as a shape reference. The built-in image generator gave the chocolate-coated cutout a narrow rounded tip, continuously tapered sides, and a broad flat base. The final cutout is a transparent **724 × 2172** PNG.
+
+> Use case: precise-object-edit. Image 1 is the edit target: the upright chocolate-and-golden-crumb waffle cutout. Image 2 is a silhouette reference only. Reshape the waffle body in Image 1 to match the tall, slim tree-like geometry in Image 2: a narrow gently rounded tip, two nearly straight sides that widen steadily all the way down, a broad nearly flat bottom with gently rounded corners, and a centered wood handle. The waffle body is approximately four times as tall as its widest point; a tenth of the way down it is around one-third of its base width, and halfway down it is around three-fifths of its base width. The sides have one continuous taper. Define the base with a low horizontal waffle ridge and clear shoulders to either side of the handle. Preserve the glossy chocolate coating, natural waffle relief and irregular golden crumb topping of Image 1, the front-facing centered composition, and the full wood handle. Keep the photo realistic. Use a genuine alpha-transparent portrait PNG with a modest margin around the complete product. Keep the background, hand, and bare waffle finish from Image 2 out of the result.
 
 ### chocolate-cookie-bubble-waffle-photo.png
 
