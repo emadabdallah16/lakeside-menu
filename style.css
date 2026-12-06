@@ -135,6 +135,12 @@ html, body {
 .drinks-menu .drink-size-heading, .drink-price { width: 128px; text-align: right; }
 .drink-size-heading { font: 700 1em/1.2 Helvetica, Arial, sans-serif; }
 .drink-price .item-price { font-size: 32px; }
+.drinks-menu .drink-status { vertical-align: top; }
+.menu-sticker.drink-status-banner {
+  display: block; padding: 14px 4px;
+  background: var(--brick); color: var(--paper);
+  font-size: 30px; white-space: nowrap;
+}
 .drink-details { display: flex; align-items: center; gap: 24px; }
 .drink-copy { flex: 1; min-width: 0; }
 .drink-copy .item-description { font-size: 24px; text-wrap: balance; }

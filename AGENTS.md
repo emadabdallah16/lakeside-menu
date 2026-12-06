@@ -107,6 +107,7 @@ level and check both TVs after any type-size change.
   section with a 28px gap. Keep drink names, descriptions and the Sahlab photo
   on the left of the Hot Drinks table. Put shared Regular and Large headings above
   right-aligned prices. Leave unavailable sizes blank.
+  A drink's status banner spans both price columns in its row.
   Put the Hot Chocolate topping note below its name in smaller type.
 - Both TVs display **Lakeside Convenience** as the brand, with the brand bar
   shifted upward 12px. Do not reintroduce the former top-right subtitle.

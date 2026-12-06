@@ -70,7 +70,8 @@ test('only confirmed prices appear; new prices can be added through menu data', 
   const first = render().stage.innerHTML;
   assert.equal((first.match(/\$6\.99/g) || []).length, 1, 'only the two-scoop serving uses $6.99');
   for (const amount of ['$9', '$13']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
-  assert.equal((first.match(/class="item-price"/g) || []).length, 9, 'two cup prices and seven drink prices');
+  assert.equal((first.match(/class="item-price"/g) || []).length, 8, 'two cup prices and six drink prices');
+  assert.ok(!first.includes('$4.99'), 'the Sahlab banner covers its price');
   assert.ok(first.includes('Lakeside Convenience'));
   assert.ok(!first.includes('brandsub'));
   assert.ok(!first.includes('CONVENIENCE / DESSERT BAR'));
@@ -82,6 +83,7 @@ test('only confirmed prices appear; new prices can be added through menu data', 
   assert.ok(!second.includes('null'));
   const confirmed = render({ edit: menu => {
     menu.screen1.cups[0].price = null;
+    delete menu.screen1.drinks.items[0].status;
     menu.screen1.drinks.items[0].prices.large = '$5.75';
     menu.screen1.drinks.items[1].prices.regular = '';
     menu.screen1.drinks.items[1].prices.large = null;
@@ -133,11 +135,12 @@ test('screen 1 lists both cups beside scoops and the drink sizes and prices', ()
     ([, amount]) => amount ?? ''
   ));
   assert.deepEqual(drinkPrices, [
-    ['', '$4.99'],
+    [],
     ['$2.99', '$3.99'],
     ['$2.99', '$3.99'],
     ['$2.99', '$3.99']
   ]);
+  assert.ok(drinks[0].includes('<td class="drink-status" colspan="2"><span class="menu-sticker drink-status-banner">Coming Soon!!!</span></td>'));
   assert.ok(drinks[1].includes('<p class="item-description">(with Whipping Cream or Marshmallow)</p>'));
 });
 
