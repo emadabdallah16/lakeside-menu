@@ -3,23 +3,40 @@
 window.LAKESIDE_MENU = {
   brand: 'Lakeside Convenience',
   screen2: {
-    title: 'Ice Cream Bubble Waffle',
-    price: '$9',
-    photos: [
-      'assets/chocolate-cookie-bubble-waffle-photo.png',
-      'assets/caramel-bubble-waffle-photo.png'
+    title: 'Waffle sticks & ice cream bubble waffles',
+    waffles: [
+      {
+        name: 'Waffle Sticks',
+        image: 'assets/waffle-stick-crumb-tree.png',
+        options: [
+          { name: 'Belgian', note: 'Milk Chocolate, Oreo Crumb, White Drizzle', price: '$6' },
+          { name: 'Biscoff', note: 'Biscoff Sauce, Biscoff Crumb, White Drizzle', price: '$6' },
+          { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios', price: '$7' },
+          { name: 'Build-Your-Own Waffle Stick', note: 'Pick up to 2 Sauces and 3 Toppings', price: '$7.5' }
+        ]
+      },
+      {
+        name: 'Ice Cream Bubble Waffle',
+        image: 'assets/caramel-bubble-waffle-photo.png',
+        options: [
+          { name: 'Triple Chocolate Crunch', note: 'Dutch Chocolate Ice Cream, Milk\u00a0Chocolate\u00a0Sauce, Oreo Crumb', price: '$9' },
+          { name: 'Oreo Avalanche', note: 'Cookies & Cream Ice Cream,\nWhite Chocolate, Oreo Crumb', price: '$9' },
+          { name: 'Biscoff Caramel Crunch', note: 'French Vanilla Ice Cream, Biscoff Sauce, Caramel Sauce, Biscoff Crumb', price: '$9' },
+          { name: 'Build-Your-Own Bubble Waffle', note: 'Pick an Ice Cream Flavor, Sauce\u00a0to\u00a0Drizzle, and up to 3 Toppings', price: '$10' }
+        ]
+      }
     ],
-    options: [
-      { name: 'Triple Chocolate Crunch', note: 'Dutch Chocolate Ice Cream, Milk Chocolate Sauce, Oreo Crumb', price: null },
-      { name: 'Oreo Avalanche', note: 'Cookies & Cream Ice Cream, White Chocolate, Oreo Crumb', price: null },
-      { name: 'Biscoff Caramel Crunch', note: 'French Vanilla Ice Cream, Biscoff Sauce, Caramel Sauce, Biscoff Crumb', price: null }
-    ],
-    buildYourOwn: {
-      name: 'Build-Your-Own Bubble Waffle', price: '$9',
-      flavorHeading: 'Step 1. Pick an Ice Cream Flavor',
-      sauceHeading: 'Step 2. Pick a Sauce',
-      toppingHeading: 'Step 3. Pick Toppings (up to 3)',
-      ...waffleChoices
+    customization: {
+      sauceHeading: 'Sauces',
+      toppingHeading: 'Toppings',
+      sauces: [
+        'Milk Chocolate', 'White Chocolate', 'Dark Chocolate',
+        'Nutella', 'Biscoff', 'Caramel',
+        'Maple Syrup', 'Strawberry'
+      ],
+      recommendedSauces: ['Milk Chocolate', 'White Chocolate'],
+      recommendationLabel: 'Recommended',
+      toppings: ['Oreo Crumb', 'Biscoff Crumb', 'Marshmallow', 'M&Ms', 'Sprinkles']
     }
   }
 };

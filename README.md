@@ -2,6 +2,10 @@
 
 Two independent 1920 × 1080 landscape menu pages for Lakeside Convenience.
 
+Open https://emadabdallah16.github.io/lakeside-menu/ on each TV. Choose a menu with the arrows and press OK, then press OK on **Enter fullscreen**. To switch menus, exit fullscreen and use browser Back. Each TV navigates independently.
+
+To add a screen, place its standalone page and assets in a new folder (for example, `menus/summer/index.html`). Add a link inside the navigation in `index.html` using that relative path and the menu name. The home screen automatically includes the link in remote navigation.
+
 - TV 1: https://emadabdallah16.github.io/lakeside-menu/screen1.html
 - TV 2: https://emadabdallah16.github.io/lakeside-menu/screen2.html
 
@@ -11,9 +15,9 @@ In this repository go to **Settings → Pages → Build and deployment**. Select
 ## Edit your menu
 Edit `screen1-data.js` or `screen2-data.js` in GitHub and commit changes. Prices set to `null` are deliberately hidden until confirmed. The TVs automatically reload once an hour, or you can reload their browsers.
 
-TV 1 has four sections: both strawberry cups and Sahlab stacked as three rows at top left, Ice Cream in approximately the bottom 30% of the left column, three waffle-stick options at top right, and build-your-own sauces and toppings below. Edit `screen1.cups`, `screen1.drink`, `screen1.scoops`, `screen1.waffles.options`, and `screen1.buildYourOwn` in the menu data. The Belgian strawberry cup is **$9**, the Dubai strawberry cup **$13**, and Sahlab **$4**. Belgian and Biscoff waffle sticks are **$6**, Dubai Chocolate **$7**, and Build Your Own **$7.50**. Scoops cost **$2.99 / $3.99 / $6.99 / $8.99** for kids / one / two / three scoops. Waffle cone and up to three toppings are each **+$1.50**.
+TV 1 gives the Belgian and Dubai strawberry cups the full left column. The Ice Cream section sits above Hot Drinks on the right. Hot Chocolate, French Vanilla Cappuccino, and Mocha Latte Cappuccino cost **$2.99 Regular** or **$3.99 Large**. Sahlab is available in **Large for $4.99**. Edit `screen1.cups`, `screen1.scoops`, or `screen1.drinks.items` in the menu data. Add `prices.regular` and `prices.large` for the sizes each drink offers. The cups are **$9** and **$13**, and scoops cost **$2.99 / $3.99 / $6.99 / $8.99** for kids / one / two / three scoops. Waffle cone and up to three toppings are each **+$1.50**.
 
-TV 2 shows two bubble waffle photos on the upper left, three named waffles on the upper right, and three build-your-own steps across the bottom. Step 1 displays the flavor prompt on its own. Both the Ice Cream Bubble Waffle and Build-Your-Own Bubble Waffle headings show **$9** inline after the heading text. Edit `screen2.price` for the section price, `screen2.options` for recipes, and `screen2.buildYourOwn.price` for the build-your-own price. Edit `waffle-choices.js` once to update the sauce and topping choices on both TVs. Set `screen2.photos` to one or two local cutout paths to change the product photos.
+TV 2 has Waffle Sticks on the left and Ice Cream Bubble Waffle on the right. Each category lists three recipes followed by its Build-Your-Own item. Edit each category's `options` and `image` under `screen2.waffles`. Belgian and Biscoff waffle sticks are **$6**, Dubai Chocolate is **$7**, and Build-Your-Own Waffle Stick is **$7.50**. The three named bubble waffles are **$9** each and Build-Your-Own Bubble Waffle is **$10**. Edit `screen2.customization` to update the shared sauce and topping lists below both columns.
 
 ## Display
 For each 49-inch TV, set the display or HDMI output to **1920 × 1080, landscape**, set browser zoom to **100%**, and open the corresponding screen URL. Select **Enter fullscreen** with a mouse, keyboard, or TV remote. The setup button hides after four seconds and reappears when you move the pointer, tap the page, or focus it with Tab. It stays hidden during fullscreen; press Escape to leave fullscreen.
@@ -26,13 +30,26 @@ Set the TV picture size to **Screen Fit**, **Just Scan**, or **1:1** (the name v
 
 See [AGENTS.md](AGENTS.md) for the shared design criteria and guidance for future changes.
 
-Both TVs use the Retro Parlour direction with paper-yellow `#E8E0C0`, deep blue ink `#12364A`, dark brick prices `#782E24`, large italic serif headings, and slightly tilted printed panels. The scoop and bubble waffle photo panels use warm `#DED1AC`. The scoop caption pairs an ochre background `#E4AC55` with dark brown text `#38251B`. Seafoam `#397A73` is reserved for decorative photo backdrops. System fonts (Times New Roman, Helvetica/Arial, Courier New) keep the menus independent of font services. The lighthouse is a simplified store motif.
+Both TVs use the Retro Parlour palette with paper-yellow `#E8E0C0`, deep blue ink `#12364A`, and dark brick prices `#782E24`. The tilted scoop panel uses warm `#DED1AC`. The scoop caption and Sahlab sticker pair dark brown `#38251B` text with an ochre `#E4AC55` background. Ochre and seafoam `#397A73` ovals with offset halftone dots sit behind the photos. System fonts (Times New Roman, Helvetica/Arial, Courier New) keep the menus independent of font services. The lighthouse is a simplified store motif.
 
-The TV palette targets at least 7:1 computed sRGB contrast for all menu text and prices. The ratios are approximately 9.6:1 for blue on paper, 8.4:1 for blue on the scoop panel, 7.16:1 for brick prices on paper, and 7.13:1 for dark brown on ochre. Display calibration, glare, and viewing distance affect legibility on the store TVs. Check both displays under store lighting. [W3C enhanced contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
+The TV palette targets at least 7:1 computed sRGB contrast for all menu text and prices. The ratios are approximately 9.6:1 for blue on paper, 8.4:1 for blue on the scoop panel, 7.16:1 for brick prices on paper, and 7.13:1 for dark brown on ochre. The Hot Drinks heading uses a one-pixel colored offset for a subtle printed edge. Check readability on the store TVs under store lighting, where calibration, glare, and viewing distance affect legibility. [W3C enhanced contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
 
-TV 1 uses the four user-supplied photo cutouts in `assets/` for the Belgian chocolate strawberry cup, Dubai chocolate strawberry cup, Sahlab, and waffle stick. The cup and drink photos sit beside their menu details, and the waffle photo sits left of the three named options. TV 2 shows the chocolate-cookie and caramel waffles side-by-side, angled slightly outward with matching brown cups. Both TVs preserve the photos' natural colors and use ochre and seafoam ovals with offset halftone dots behind the cutouts. Photos sway by 1.2 degrees around their resting angles on a staggered ten-second loop and stay still when reduced motion is enabled. Refer to `assets/README.md` for provenance, AI edits, and prompts.
+TV 1 uses the two strawberry cup and Sahlab photo cutouts. TV 2 uses the tree-shaped waffle stick and caramel bubble waffle cutouts. The caramel bubble waffle sits beside the top recipes. Both TVs preserve the photos' natural colors with normal blending. The photos sway gently by 1.2 degrees on a staggered ten-second loop and stay still when reduced motion is enabled. Replace image paths in the screen data files to use different artwork. [Image provenance, edits, and prompts](assets/README.md)
 
-Both TVs share the **Lakeside Convenience** brand bar, italic serif section headings, bold sans-serif waffle names, and bold monospace descriptions and choices. TV 1 stacks three cup and drink rows above the scoop panel. The **Perfect for Winter!** sticker sits beside Sahlab. The caption **Best-Priced Scoops in Sylvan Lake!** sits above that panel as a stationary ochre label. TV 2 places the tilted photo panel beside three level waffle rows with dashed dividers. Both TVs lead into their build-your-own sections with a double rule. TV 1 lists **Sauces (Up to 2 + 1 Drizzle)** and **Toppings (Up to 3)** and marks recommended sauces with a brick-red star. TV 2 uses three numbered steps and specifies up to three toppings. Keep the existing font families and sizes when editing copy.
+Both TVs share the raised **Lakeside Convenience** brand bar, italic serif product names, and dashed row dividers. TV 1 uses two full-height cup rows on the left, with larger photos beside the item names and prices. The **Best-Priced Scoops in Sylvan Lake!** caption floats above the tilted scoop panel at the upper right. The compact Hot Drinks section sits below it, with **Perfect for Winter!** beside Sahlab. TV 2 sets **Waffle Sticks** and **Ice Cream Bubble Waffle** in 66px bold italic Times New Roman, with a light ink stroke, underlines, and level baselines. A 22px gap separates each heading from its menu. Waffle Sticks aligns with the recipe names, and the bubble waffle heading sits closer to the center of its column. The Build-Your-Own text is inset, and prices share a right edge within each column. A double rule spans the shared footer.
+
+The Hot Drinks table keeps item names and notes on the left, with shared Regular and Large headings over right-aligned 32px prices. The Hot Chocolate topping note sits below its name, and Sahlab's price appears in the Large column.
+
+All small descriptions, drink size labels, sauce and topping choices, and scoop add-on names
+use **bold (700)** text on both TVs for distance readability. The shared footer
+headings read **Sauces** and **Toppings**. Each Build-Your-Own description gives
+the selection limits for that waffle. The
+`recommendedSauces` list marks sauce names with a brick-red star explained by the
+legend below the sauce list. Keep the existing font families and sizes for routine
+copy edits, and keep full item and ingredient names on one line whenever they fit.
+Both cup descriptions use the shared 26px type. The Belgian Chocolate Strawberry
+Cup has a rectangular Union Jack toothpick flag at its right edge beside an
+ochre **London Style!** banner.
 
 ## Local preview and checks
 

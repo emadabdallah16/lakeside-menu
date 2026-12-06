@@ -3,25 +3,42 @@
 window.LAKESIDE_MENU = {
   brand: 'Lakeside Convenience',
   screen1: {
-    title: 'Strawberry cups, Sahlab, ice cream & waffle sticks',
+    title: 'Strawberry cups, ice cream & drinks',
     cups: [
       {
         name: 'Belgian Chocolate Strawberry Cup', price: '$9',
         note: 'Strawberries, Milk Chocolate',
-        image: 'assets/chocolate-strawberry-cup-photo.png'
+        image: 'assets/chocolate-strawberry-cup-photo.png',
+        styleLabel: { text: 'London Style!', image: 'assets/london-flag.svg' }
       },
       {
         name: 'Dubai Chocolate Strawberry Cup', price: '$13',
-        note: 'Strawberries, Milk Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
-        compactDescription: true,
+        note: 'Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
         image: 'assets/pistachio-strawberry-cup-photo.png'
       }
     ],
-    drink: {
-      name: 'Sahlab', price: '$4',
-      note: 'Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping',
-      sticker: 'Perfect for Winter!',
-      image: 'assets/sahlab.png'
+    drinks: {
+      name: 'Hot Drinks',
+      sizes: [
+        { key: 'regular', name: 'Regular' },
+        { key: 'large', name: 'Large' }
+      ],
+      items: [
+        {
+          name: 'Sahlab',
+          note: 'Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping',
+          sticker: 'Perfect for Winter!',
+          image: 'assets/sahlab.png',
+          prices: { large: '$4.99' }
+        },
+        {
+          name: 'Hot Chocolate',
+          note: '(with Whipping Cream or Marshmallow)',
+          prices: { regular: '$2.99', large: '$3.99' }
+        },
+        { name: 'French Vanilla Cappuccino', prices: { regular: '$2.99', large: '$3.99' } },
+        { name: 'Mocha Latte Cappuccino', prices: { regular: '$2.99', large: '$3.99' } }
+      ]
     },
     scoops: {
       name: 'Ice Cream',
@@ -36,24 +53,6 @@ window.LAKESIDE_MENU = {
         { name: 'Waffle cone', price: '+$1.5' },
         { name: 'Toppings (up to 3)', price: '+$1.5' }
       ]
-    },
-    waffles: {
-      name: 'Waffle Sticks', image: 'assets/waffle-stick.png',
-      options: [
-        { name: 'Belgian', note: 'Milk Chocolate, Oreo Crumb, White Drizzle', price: '$6' },
-        { name: 'Biscoff', note: 'Biscoff Sauce, Biscoff Crumb, White Drizzle', price: '$6' },
-        { name: 'Dubai Chocolate', note: 'Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios', price: '$7' }
-      ]
-    },
-    buildYourOwn: {
-      sauceHeading: 'Sauces',
-      sauceLimit: '(Up to 2 + 1 Drizzle)',
-      toppingHeading: 'Toppings',
-      toppingLimit: '(Up to 3)',
-      name: 'Build-Your-Own Waffle Stick', price: '$7.5',
-      recommendedSauces: ['Milk Chocolate', 'White Chocolate'],
-      recommendationLabel: 'Recommended',
-      ...waffleChoices
     }
   }
 };

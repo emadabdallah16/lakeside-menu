@@ -26,123 +26,127 @@
       </div>
     </header>`;
 
-  function renderWaffleOptions(options, heading) {
+  function renderCupsAndDrinks() {
+    const { cups, scoops, drinks } = data;
+
     return `
-      <ol class="waffle-options">
-        ${options.map(item => `
-          <li>
-            <div class="option-heading"><${heading}>${esc(item.name)}</${heading}>${price(item.price, 'item-price')}</div>
-            <p>${esc(item.note)}</p>
-          </li>`).join('')}
-      </ol>`;
+    <h1 class="visually-hidden">${esc(data.title)}</h1>
+    <main class="menu-columns" aria-label="${esc(data.title)}">
+      <section class="cups-section" aria-label="Strawberry cups">
+        ${cups.map((item, index) => `
+          <article class="cup-row" aria-labelledby="cup-${index}">
+            <div class="cup-photo-space photo-backdrop">
+              <img class="product-photo cup-photo" src="${esc(item.image)}" alt="" decoding="async">
+              ${item.styleLabel ? `
+                <div class="cup-style-label">
+                  <img class="cup-flag" src="${esc(item.styleLabel.image)}" alt="" decoding="async">
+                  <span class="menu-sticker cup-style-banner">${esc(item.styleLabel.text)}</span>
+                </div>` : ''}
+            </div>
+            <div class="cup-copy">
+              <div class="option-heading">
+                <h2 class="item-name" id="cup-${index}">${esc(item.name)}</h2>
+                ${price(item.price, 'item-price')}
+              </div>
+              <p class="item-description">${esc(item.note)}</p>
+            </div>
+          </article>`).join('')}
+      </section>
+      <div class="scoops-and-drinks">
+        <section class="scoops-section" aria-labelledby="scoops-title">
+          <h2 id="scoops-title" class="section-title">${esc(scoops.name)}</h2>
+          <p class="menu-sticker scoop-caption">${esc(scoops.caption)}</p>
+          <dl class="scoop-prices">${scoops.sizes.map(item => `
+            <div><dt>${esc(item.name)}</dt><dd>${price(item.price, 'scoop-price')}</dd></div>`).join('')}
+          </dl>
+          <ul class="scoop-addons">${scoops.addons.map(item => `
+            <li><span>${esc(item.name)}</span>${price(item.price, 'scoop-addon-price')}</li>`).join('')}
+          </ul>
+        </section>
+        <section class="drinks-section" aria-labelledby="drinks-title">
+          <table class="drinks-menu" aria-labelledby="drinks-title">
+            <thead>
+              <tr>
+                <th scope="col"><h2 id="drinks-title" class="section-title tilted-title">${esc(drinks.name)}</h2></th>
+                ${drinks.sizes.map(size => `<th scope="col" class="drink-size-heading">${esc(size.name)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${drinks.items.map(item => `
+                <tr class="drink-row">
+                  <th scope="row">
+                    <div class="drink-details">
+                      <div class="drink-copy">
+                        <div class="option-heading">
+                          <h3 class="item-name">${esc(item.name)}</h3>
+                          ${item.sticker ? `<span class="menu-sticker winter-sticker">${esc(item.sticker)}</span>` : ''}
+                        </div>
+                        ${item.note ? `<p class="item-description">${esc(item.note)}</p>` : ''}
+                      </div>
+                      ${item.image ? `
+                        <div class="drink-photo-space photo-backdrop">
+                          <img class="product-photo drink-photo" src="${esc(item.image)}" alt="" decoding="async">
+                        </div>` : ''}
+                    </div>
+                  </th>
+                  ${drinks.sizes.map(size => `<td class="drink-price">${price(item.prices[size.key], 'item-price')}</td>`).join('')}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>`;
   }
 
-  function renderChoices(heading, choices, columns = false) {
-    return `
-      <div>
-        <h3>${esc(heading)}</h3>
-        <ul${columns ? ' class="two-column-choices"' : ''}>${choices.map(choice => `<li>${esc(choice)}</li>`).join('')}</ul>
-      </div>`;
-  }
-
-  function renderFourSections() {
-    const { buildYourOwn } = data;
-    const recommendedSauces = new Set(buildYourOwn.recommendedSauces);
-    const recommendationLabel = esc(buildYourOwn.recommendationLabel);
+  function renderWaffleMenu() {
+    const { waffles, customization } = data;
+    const recommendedSauces = new Set(customization.recommendedSauces);
+    const recommendationLabel = esc(customization.recommendationLabel);
     const recommendationStar = '<span class="recommendation-star" aria-hidden="true">★</span>';
 
     return `
     <h1 class="visually-hidden">${esc(data.title)}</h1>
-    <main class="menu-quadrants" aria-label="${esc(data.title)}">
-      <div class="menu-column left-menu-column">
-        <section class="refreshments-section" aria-label="Strawberry cups and Sahlab">
-        ${[...data.cups, data.drink].map((item, index) => `
-          <article class="refreshment-row" aria-labelledby="refreshment-${index}">
-            <div class="refreshment-photo-space photo-backdrop">
-              <img class="product-photo refreshment-photo refreshment-photo-${index}" src="${esc(item.image)}" alt="" decoding="async">
-            </div>
-            <div class="refreshment-copy">
-              <div class="option-heading">
-                <h2 id="refreshment-${index}">${esc(item.name)}</h2>
-                ${item.sticker ? `<span class="menu-sticker winter-sticker">${esc(item.sticker)}</span>` : ''}
-                ${price(item.price, index < data.cups.length ? 'cup-price' : 'item-price')}
+    <main class="waffle-screen" aria-label="${esc(data.title)}">
+      <div class="menu-columns waffle-columns">
+        ${waffles.map((category, index) => `
+          <section class="waffle-section" aria-labelledby="waffle-${index}">
+            <h2 id="waffle-${index}" class="section-title">${esc(category.name)}</h2>
+            <div class="waffle-menu">
+              <div class="waffle-photo-space photo-backdrop">
+                <img class="product-photo waffle-photo" src="${esc(category.image)}" alt="" decoding="async">
               </div>
-              <p${item === data.drink ? ' class="drink-description"' : ''}${item.compactDescription ? ' data-compact-description' : ''}>${esc(item.note)}</p>
+              <ol class="waffle-options">
+                ${category.options.map(item => `
+                  <li class="waffle-option">
+                    <div class="option-heading"><h3 class="item-name">${esc(item.name)}</h3>${price(item.price, 'item-price')}</div>
+                    ${item.note ? `<p class="item-description">${esc(item.note)}</p>` : ''}
+                  </li>`).join('')}
+              </ol>
             </div>
-          </article>`).join('')}
-        </section>
-        <section class="scoops-section" aria-labelledby="scoops-title">
-          <h2 id="scoops-title" class="section-title">${esc(data.scoops.name)}</h2>
-          <p class="menu-sticker scoop-caption">${esc(data.scoops.caption)}</p>
-          <dl class="scoop-prices">${data.scoops.sizes.map(item => `
-            <div><dt>${esc(item.name)}</dt><dd>${price(item.price, 'scoop-price')}</dd></div>`).join('')}
-          </dl>
-          <ul class="scoop-addons">${data.scoops.addons.map(item => `
-            <li><span>${esc(item.name)}</span>${price(item.price, 'scoop-addon-price')}</li>`).join('')}
-          </ul>
-        </section>
+          </section>`).join('')}
       </div>
-      <div class="menu-column right-menu-column">
-      <section class="waffle-section" aria-labelledby="waffle-title">
-        <h2 id="waffle-title" class="section-title">${esc(data.waffles.name)}</h2>
-        <div class="waffle-menu">
-          <div class="photo-backdrop waffle-photo-space"><img class="product-photo waffle-photo" src="${esc(data.waffles.image)}" alt="" decoding="async"></div>
-          ${renderWaffleOptions(data.waffles.options, 'h3')}
+      <footer class="customization-lists" aria-label="Shared waffle choices">
+        <div class="sauce-group">
+          <h2>${esc(customization.sauceHeading)}</h2>
+          <ul class="sauce-list">${customization.sauces.map(sauce => {
+            const recommendation = recommendedSauces.has(sauce)
+              ? `&nbsp;${recommendationStar}<span class="visually-hidden"> (${recommendationLabel})</span>`
+              : '';
+            return `<li>${esc(sauce)}${recommendation}</li>`;
+          }).join('')}</ul>
+          ${customization.sauces.some(sauce => recommendedSauces.has(sauce))
+            ? `<p class="recommendation-legend">${recommendationStar} ${recommendationLabel}</p>`
+            : ''}
         </div>
-      </section>
-      <section class="build-section" aria-labelledby="build-title">
-        <div class="option-heading"><h2 id="build-title" class="section-title">${esc(buildYourOwn.name)}</h2>${price(buildYourOwn.price, 'item-price')}</div>
-        <div class="customization-lists">
-          <div class="sauce-group">
-            <h3><span class="customization-heading-label">${esc(buildYourOwn.sauceHeading)}</span> ${esc(buildYourOwn.sauceLimit)}</h3>
-            <ul class="sauce-list">${buildYourOwn.sauces.map(sauce => {
-              const recommendation = recommendedSauces.has(sauce)
-                ? `&nbsp;${recommendationStar}<span class="visually-hidden"> (${recommendationLabel})</span>`
-                : '';
-              return `<li>${esc(sauce)}${recommendation}</li>`;
-            }).join('')}</ul>
-          </div>
-          <div class="topping-group">
-            <h3><span class="customization-heading-label">${esc(buildYourOwn.toppingHeading)}</span> ${esc(buildYourOwn.toppingLimit)}</h3>
-            <ul>${buildYourOwn.toppings.map(topping => `<li>${esc(topping)}</li>`).join('')}</ul>
-          </div>
+        <div class="topping-group">
+          <h2>${esc(customization.toppingHeading)}</h2>
+          <ul class="topping-list">${customization.toppings.map(topping => `<li>${esc(topping)}</li>`).join('')}</ul>
         </div>
-        ${buildYourOwn.sauces.some(sauce => recommendedSauces.has(sauce))
-          ? `<p class="recommendation-legend">${recommendationStar} ${recommendationLabel}</p>`
-          : ''}
-      </section>
-      </div>
+      </footer>
     </main>`;
   }
 
-  function renderBubbleWaffleMenu() {
-    const build = data.buildYourOwn;
-    return `
-    <main class="bubble-menu" aria-labelledby="bubble-title">
-      <div class="bubble-menu-top">
-        <div class="bubble-photos" aria-hidden="true">
-          ${data.photos.map(image => `
-            <div class="photo-backdrop">
-              <img class="product-photo bubble-photo" src="${esc(image)}" alt="" decoding="async">
-            </div>`).join('')}
-        </div>
-        <section class="waffle-section" aria-labelledby="bubble-title">
-          <h1 id="bubble-title" class="section-title">${esc(data.title)} ${price(data.price, 'item-price')}</h1>
-          ${renderWaffleOptions(data.options, 'h2')}
-        </section>
-      </div>
-      <section class="build-section" aria-labelledby="build-title">
-        <h2 id="build-title" class="section-title">${esc(build.name)} ${price(build.price, 'item-price')}</h2>
-        <div class="customization-lists">
-          <div><h3 class="flavor-step">${esc(build.flavorHeading)}</h3></div>
-          ${renderChoices(build.sauceHeading, build.sauces, true)}
-          ${renderChoices(build.toppingHeading, build.toppings, true)}
-        </div>
-      </section>
-    </main>`;
-  }
-
-  root.innerHTML = header + (screen === 'screen1' ? renderFourSections() : renderBubbleWaffleMenu());
+  root.innerHTML = header + (screen === 'screen1' ? renderCupsAndDrinks() : renderWaffleMenu());
 
   function scale() {
     const width = document.documentElement.clientWidth || innerWidth;

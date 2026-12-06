@@ -49,30 +49,36 @@ html, body {
   font: italic 700 84px/.95 'Times New Roman', Times, serif;
   letter-spacing: -4px;
 }
-.item-price { flex: 0 0 auto; font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
-/* Screen 1: four departments, with product photography kept in natural color. */
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.menu-quadrants, .bubble-menu-top {
+.menu-columns {
   display: grid; grid-template-columns: 824px minmax(0, 1fr);
   gap: 48px;
   min-width: 0; min-height: 0;
 }
-.menu-column { display: grid; min-width: 0; min-height: 0; gap: 28px; }
-.left-menu-column { grid-template-rows: minmax(0, 7fr) minmax(0, 3fr); }
-.right-menu-column { grid-template-rows: 490px minmax(0, 1fr); }
-.menu-quadrants section { min-width: 0; min-height: 0; }
-.menu-quadrants p, .waffle-options p { margin: 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
 .section-title {
   margin: 0; font: italic 700 56px/1.1 'Times New Roman', Times, serif;
   letter-spacing: -1.5px;
 }
+.tilted-title {
+  transform: rotate(-2deg); transform-origin: left center;
+  text-shadow: 1px 0 var(--brick), -1px 0 var(--seafoam);
+}
+.option-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.item-name {
+  min-width: 0; margin: 0; font: italic 700 48px/1.04 'Times New Roman', Times, serif;
+  letter-spacing: -1px;
+}
+.item-description { margin: 8px 0 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
+.item-price {
+  flex: 0 0 auto; white-space: nowrap; color: var(--brick);
+  font: 700 48px/1 'Times New Roman', Times, serif;
+}
 .product-photo {
-  display: block; object-fit: contain; mix-blend-mode: normal;
-  transform: scale(var(--photo-scale, 1.06)) rotate(var(--photo-angle, 0deg));
-  transform-origin: 50% 80%;
+  display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: normal;
+  transform: scale(var(--photo-scale, 1.06)); transform-origin: 50% 80%;
   animation: photo-sway 10s ease-in-out infinite;
 }
 .photo-backdrop { position: relative; isolation: isolate; min-height: 0; }
@@ -85,47 +91,60 @@ html, body {
   background: radial-gradient(var(--ink) 1px, transparent 1.2px) 0 0 / 8px 8px;
   opacity: .16; transform: translate(-42%, -44%) rotate(8deg);
 }
-.refreshment-row:nth-child(2) .photo-backdrop::before { background: var(--seafoam); opacity: .35; }
-.refreshment-photo-space::before, .refreshment-photo-space::after { width: 180px; height: 196px; }
-.waffle-photo-space::before, .waffle-photo-space::after { width: 140px; }
-.waffle-photo-space::before { background: var(--seafoam); opacity: .35; }
 @keyframes photo-sway {
-  0%, 100% { transform: scale(var(--photo-scale, 1.06)) rotate(calc(var(--photo-angle, 0deg) - 1.2deg)); }
-  50% { transform: scale(var(--photo-scale, 1.06)) rotate(calc(var(--photo-angle, 0deg) + 1.2deg)); }
+  0%, 100% { transform: scale(var(--photo-scale, 1.06)) rotate(-1.2deg); }
+  50% { transform: scale(var(--photo-scale, 1.06)) rotate(1.2deg); }
 }
-.refreshments-section { display: grid; grid-template-rows: repeat(3, minmax(min-content, 1fr)); }
-.refreshment-row {
-  display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px;
+/* Screen 1 */
+.scoops-and-drinks {
+  display: grid; grid-template-rows: 266px minmax(0, 1fr);
+  min-width: 0; min-height: 0; gap: 28px;
+}
+.cups-section { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.cup-row {
+  display: grid; grid-template-columns: 302px minmax(0, 1fr); gap: 44px;
   align-items: center; padding: 8px; border-bottom: 2px dashed var(--rule);
   min-width: 0; min-height: 0;
 }
-.refreshment-copy { min-width: 0; }
-.refreshment-copy h2, .waffle-options h3 {
-  margin: 0; font: italic 700 48px/1.04 'Times New Roman', Times, serif;
-  letter-spacing: -1px;
+.cup-copy { min-width: 0; }
+.cup-copy .item-description { margin-top: 10px; }
+.cup-style-label {
+  position: absolute; top: -29px; left: 256px;
+  display: flex; align-items: flex-start; gap: 8px;
 }
-.refreshment-copy p { margin-top: 10px; }
-.refreshment-copy .drink-description { font-size: 24px; }
-.refreshment-copy p[data-compact-description] { font-size: 22px; }
-.cup-price { font: 700 48px/1 'Times New Roman', Times, serif; color: var(--brick); white-space: nowrap; }
-.refreshment-photo-space { height: 180px; }
-.refreshment-photo { width: 100%; height: 100%; }
+.cup-flag { display: block; width: 100px; height: auto; }
+.cup-style-label .cup-style-banner {
+  margin-top: 8px; padding: 6px 12px;
+  white-space: nowrap; transform: rotate(4deg);
+}
+.cup-photo-space { height: 354px; }
+.cup-photo-space::before, .cup-photo-space::after { width: 282px; height: 322px; }
+.cup-row:nth-child(2) .photo-backdrop::before { background: var(--seafoam); opacity: .35; }
 /* Compensate for the transparent headroom in the Belgian cup cutout. */
-.refreshment-photo-0 { --photo-scale: 1.2; transform-origin: center bottom; animation-delay: -1s; }
-.refreshment-photo-1 { animation-delay: -4s; }
-.refreshment-photo-2 { animation-delay: -8s; }
-.waffle-section { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
-.waffle-section > .section-title { transform: rotate(-2deg); transform-origin: left center; }
-.waffle-menu { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; min-height: 0; }
-.waffle-photo { width: 100%; height: 100%; min-height: 0; animation-delay: -6s; }
-.waffle-options { list-style: none; padding: 0; margin: 0; display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px; }
-.waffle-options li { padding-bottom: 10px; border-bottom: 2px dashed var(--rule); }
-.option-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
-.option-heading > h2, .option-heading > h3 { min-width: 0; }
-.waffle-options p { margin-top: 8px; }
+.cup-row:first-child .cup-photo { --photo-scale: 1.2; transform-origin: center bottom; animation-delay: -1s; }
+.cup-row:nth-child(2) .cup-photo { animation-delay: -4s; }
+.drinks-section { min-width: 0; min-height: 0; }
+.drinks-menu {
+  width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse;
+  font-size: 26px;
+}
+.drinks-menu th, .drinks-menu td { padding: 6px 8px; vertical-align: baseline; }
+.drinks-menu tbody th, .drinks-menu tbody td { padding: 22px 8px; }
+.drinks-menu th { text-align: left; }
+.drinks-menu tr { border-bottom: 2px dashed var(--rule); }
+.drinks-menu .drink-size-heading, .drink-price { width: 128px; text-align: right; }
+.drink-size-heading { font: 700 1em/1.2 Helvetica, Arial, sans-serif; }
+.drink-price .item-price { font-size: 32px; }
+.drink-details { display: flex; align-items: center; gap: 24px; }
+.drink-copy { flex: 1; min-width: 0; }
+.drink-copy .item-description { font-size: 24px; text-wrap: balance; }
+.drink-photo-space { flex: 0 0 150px; height: 156px; }
+.drink-photo-space::before, .drink-photo-space::after { width: 146px; height: 146px; }
+.drink-photo { animation-delay: -8s; }
 .scoops-section { position: relative; padding: 14px 24px; background: var(--panel); transform: rotate(-1deg); }
 .scoops-section .section-title { font-size: 52px; }
-.menu-quadrants .menu-sticker {
+.menu-sticker {
+  margin: 0;
   border: 2px solid var(--ink); background: var(--ochre);
   color: var(--price-ink); font: 700 24px/1.15 Helvetica, Arial, sans-serif;
   text-align: center;
@@ -145,44 +164,76 @@ html, body {
 .scoop-addons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; padding: 10px 0 0; margin: 0; list-style: none; border-top: 2px dashed var(--rule); text-align: center; }
 .scoop-addons li { display: grid; gap: 3px; font: 700 24px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-addon-price { font: 700 32px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
-.build-section { border-top: 4px double var(--ink); padding-top: 18px; }
-.menu-quadrants .build-section { display: grid; grid-template-rows: auto 1fr auto; }
-.customization-lists { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; margin-top: 18px; }
-.customization-lists h3 {
+/* Screen 2 */
+.waffle-screen { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; min-height: 0; }
+.waffle-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.waffle-section {
+  --waffle-art-width: 176px;
+  --waffle-recipe-inset: calc(var(--waffle-art-width) + 20px);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 22px; min-width: 0;
+}
+.waffle-section > .section-title {
+  font-size: 66px;
+  -webkit-text-stroke: 1px var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: .13em;
+}
+.waffle-section:first-child > .section-title { margin-inline-start: var(--waffle-recipe-inset); }
+.waffle-section:nth-child(2) > .section-title { margin-inline-start: 72px; }
+.waffle-menu {
+  --last-waffle-row: 160px;
+  position: relative; min-height: 0;
+}
+.waffle-photo-space {
+  position: absolute; inset: 8px auto calc(var(--last-waffle-row) + 8px) 0;
+  width: var(--waffle-art-width);
+}
+.waffle-section:nth-child(2) .waffle-photo-space { top: 30px; bottom: auto; height: 270px; }
+.waffle-photo-space::before, .waffle-photo-space::after { width: 140px; }
+.waffle-section:first-child .photo-backdrop::before { background: var(--seafoam); opacity: .35; }
+.waffle-photo { min-height: 0; animation-delay: -6s; }
+.waffle-section:nth-child(2) .waffle-photo { animation-delay: -2s; }
+.waffle-options {
+  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) var(--last-waffle-row);
+  height: 100%; list-style: none; padding: 0; margin: 0;
+}
+.waffle-option {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8px 0; border-bottom: 2px dashed var(--rule);
+}
+/* Give the shared artwork room beside the recipes and the long fourth names the full row. */
+.waffle-option:not(:last-child) { margin-inline-start: var(--waffle-recipe-inset); }
+.waffle-option:last-child {
+  justify-content: start; margin-inline-start: 76px; padding-top: 29px; border-bottom: 0;
+}
+.waffle-option .item-description { white-space: pre-line; }
+.waffle-option:last-child .item-description { text-wrap: balance; }
+.customization-lists {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px;
+  border-top: 4px double var(--ink); padding: 16px 8px 0;
+}
+.customization-lists h2 {
   margin: 0 0 10px;
   font: 700 30px/1.15 Helvetica, Arial, sans-serif;
-}
-.customization-heading-label {
   text-decoration: underline;
   text-underline-offset: 0.14em;
 }
-.customization-lists ul { list-style: none; padding: 0; margin: 0; font: 700 26px/1.3 'Courier New', Courier, monospace; }
-.customization-lists li { break-inside: avoid; margin-bottom: 3px; }
-.sauce-list, .two-column-choices { columns: 2; column-gap: 24px; }
+.customization-lists ul {
+  --choice-column-width: 19ch;
+  display: grid; gap: 3px 12px; list-style: none; padding: 0; margin: 0;
+  font: 700 26px/1.3 'Courier New', Courier, monospace;
+}
+ul.sauce-list {
+  grid-template-columns: var(--choice-column-width) max-content var(--choice-column-width);
+  column-gap: 104px;
+  grid-template-rows: repeat(3, auto); grid-auto-flow: column;
+}
+.sauce-list li { display: flex; align-items: baseline; padding-inline-end: 8px; }
+.sauce-list .recommendation-star { margin-inline-start: auto; }
+.topping-list { grid-template-columns: repeat(2, var(--choice-column-width)); }
 .recommendation-star { color: var(--brick); font-size: 1.25em; line-height: 0; }
-.recommendation-legend { justify-self: start; }
-/* Screen 2 shares the waffle typography and double rule with Screen 1. */
-.bubble-menu {
-  display: grid; grid-template-rows: 520px minmax(0, 1fr); gap: 28px;
-  min-width: 0; min-height: 0;
-}
-.bubble-menu-top { grid-template-rows: minmax(0, 1fr); }
-.bubble-photos {
-  display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr); gap: 24px;
-  margin: 12px 8px; padding: 22px; background: var(--panel); transform: rotate(-1deg);
-}
-.bubble-photo { width: 100%; height: 100%; min-height: 0; --photo-angle: -4deg; }
-.bubble-photos .photo-backdrop::before, .bubble-photos .photo-backdrop::after { width: 292px; }
-.bubble-photos .photo-backdrop:nth-child(2)::before { background: var(--seafoam); opacity: .5; }
-.bubble-photos .photo-backdrop:nth-child(2) .bubble-photo { --photo-angle: 4deg; animation-delay: -5s; }
-.bubble-menu .waffle-options h2 { margin: 0; font: 700 44px/1.1 Helvetica, Arial, sans-serif; letter-spacing: -1px; }
-.bubble-menu .waffle-options > li { display: flex; flex-direction: column; justify-content: center; }
-.bubble-menu .customization-lists { grid-template-columns: 1fr 1.13fr 1fr; }
-.bubble-menu .customization-lists h3:not(.flavor-step) { font-size: 36px; }
-.customization-lists .flavor-step { max-width: 500px; font-size: 44px; text-wrap: balance; }
-.bubble-menu .customization-lists > div + div { border-left: 2px dashed var(--rule); padding-left: 30px; }
-
+.recommendation-legend { margin: 8px 0 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
 @media (prefers-reduced-motion: reduce) {
   .product-photo { animation: none; }
 }
