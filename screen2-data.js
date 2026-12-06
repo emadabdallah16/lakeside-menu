@@ -22,7 +22,7 @@ window.LAKESIDE_MENU = {
           { name: 'Triple Chocolate Crunch', note: 'Dutch Chocolate Ice Cream, Milk\u00a0Chocolate\u00a0Sauce, Oreo Crumb', price: '$9' },
           { name: 'Oreo Avalanche', note: 'Cookies & Cream Ice Cream,\nWhite Chocolate, Oreo Crumb', price: '$9' },
           { name: 'Biscoff Caramel Crunch', note: 'French Vanilla Ice Cream, Biscoff Sauce, Caramel Sauce, Biscoff Crumb', price: '$9' },
-          { name: 'Build-Your-Own Bubble Waffle', note: 'Pick an Ice Cream Flavor, Sauce\u00a0to\u00a0Drizzle, and up to 3 Toppings', price: '$10' }
+          { name: 'Build-Your-Own Bubble Waffle', note: 'Pick an Ice Cream Flavor,\nSauce\u00a0to\u00a0Drizzle, and up to 3 Toppings', price: '$10' }
         ]
       }
     ],

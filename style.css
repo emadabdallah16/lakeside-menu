@@ -171,7 +171,10 @@ html, body {
 .scoop-addons li { display: grid; gap: 3px; font: 700 24px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-addon-price { font: 700 32px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
 /* Screen 2 */
-.waffle-screen { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; min-height: 0; }
+.waffle-screen {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; min-height: 0;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
 .waffle-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .waffle-section {
   --waffle-art-width: 176px;
@@ -188,8 +191,8 @@ html, body {
 .waffle-section:first-child > .section-title { margin-inline-start: var(--waffle-recipe-inset); }
 .waffle-section:nth-child(2) > .section-title { margin-inline-start: 72px; }
 .waffle-menu {
-  --last-waffle-row: 160px;
-  position: relative; min-height: 0;
+  --last-waffle-row: 180px;
+  position: relative; min-width: 0; min-height: 0;
 }
 .waffle-photo-space {
   position: absolute; inset: 8px auto calc(var(--last-waffle-row) + 8px) 0;
@@ -206,15 +209,15 @@ html, body {
 }
 .waffle-option {
   display: flex; flex-direction: column; justify-content: center;
-  padding: 8px 0; border-bottom: 2px dashed var(--rule);
+  min-width: 0; padding: 5px 0; border-bottom: 2px dashed var(--rule);
 }
 /* Give the shared artwork room beside the recipes and the long fourth names the full row. */
 .waffle-option:not(:last-child) { margin-inline-start: var(--waffle-recipe-inset); }
 .waffle-option:last-child {
-  justify-content: start; margin-inline-start: 76px; padding-top: 29px; border-bottom: 0;
+  justify-content: start; margin-inline-start: 76px; padding-top: 16px; border-bottom: 0;
 }
+.waffle-option:last-child .item-name { flex: 1; white-space: nowrap; }
 .waffle-option .item-description { white-space: pre-line; }
-.waffle-option:last-child .item-description { text-wrap: balance; }
 .customization-lists {
   display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px;
   border-top: 4px double var(--ink); padding: 16px 8px 0;
