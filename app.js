@@ -211,5 +211,4 @@
   document.addEventListener('webkitfullscreenchange', updateFullscreen);
   addEventListener('resize', scale);
   updateFullscreen();
-  setInterval(() => location.reload(), 60 * 60 * 1000);
 })();

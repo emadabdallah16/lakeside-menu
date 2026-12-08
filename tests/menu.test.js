@@ -209,12 +209,23 @@ test('the 1080p canvas fits HD, 4K, and other aspect ratios and responds to resi
   assert.equal(smaller.stage.style.transform, 'translate(0px,0px) scale(1)');
 });
 
-test('hourly menu refresh is retained', () => {
-  const result = render();
-  assert.equal(result.timers.length, 1);
-  assert.equal(result.timers[0].delay, 3600000);
-  result.timers[0].callback();
-  assert.equal(result.reloads, 1);
+test('both TV pages stay fullscreen with no automatic menu refresh', () => {
+  for (const screen of ['screen1', 'screen2']) {
+    const result = render({ path: `/${screen}.html`, editDocument: document => {
+      document.documentElement.requestFullscreen = () => {};
+    } });
+    const { document } = result.context;
+    document.fullscreenElement = document.documentElement;
+    result.events.fullscreenchange();
+
+    const previousMarkup = result.stage.innerHTML;
+    assert.equal(result.timers.length, 0);
+    for (const { callback } of result.timeouts.values()) callback();
+    assert.equal(result.stage.innerHTML, previousMarkup);
+    assert.equal(result.reloads, 0);
+    assert.equal(document.fullscreenElement, document.documentElement);
+    assert.equal(result.fullscreenButton.hidden, true);
+  }
 });
 
 test('both TVs use the actual viewport and refit after fullscreen changes', async () => {

@@ -172,7 +172,8 @@ Edit menu content in `screen1-data.js` or `screen2-data.js`; do not duplicate it
 confirmed item names, descriptions, prices, and upgrade notation unless asked to
 change them. A `null` or empty price stays hidden. Never invent prices, promotions,
 serving claims, or badges to fill space. Preserve safe text escaping, screen
-selection, hourly refresh, viewport fitting, and fullscreen behavior.
+selection, viewport fitting, and fullscreen behavior. Menu updates require a manual
+browser reload. Keep the TV pages free of automatic reloads and update checks.
 
 ## Verification before delivery
 
