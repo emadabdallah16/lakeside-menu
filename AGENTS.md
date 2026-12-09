@@ -176,6 +176,26 @@ serving claims, or badges to fill space. Preserve safe text escaping, screen
 selection, viewport fitting, and fullscreen behavior. Menu updates require a manual
 browser reload. Keep the TV pages free of automatic reloads and update checks.
 
+### Compare the TVs and brochure before syncing
+
+For every menu task, compare both TV screens with the current released brochure
+linked in the README. Check the actual PDF and the visible TV content, including
+item lists, displayed prices by size, availability, add-ons, and offer wording.
+A price in the data may be hidden on screen by a status banner. A print edition
+may also have an intentionally different selection or caption.
+
+Report discrepancies to the user as findings. For each one, name the item,
+state what each format shows, and identify the proposed change and its target.
+Include any difference a requested edit would introduce. A request to change
+one format authorizes that edit only. Wait for explicit user approval before
+propagating it to the other format or resolving any other finding.
+
+After approval, apply only the agreed changes. Use `screen1-data.js` and
+`screen2-data.js` for shared item lists and prices. When rebuilding print,
+compare the proof with the released PDF too, so unrelated changes from the
+shared data are flagged before publication. Verify the approved changes on
+both screens and in the resulting PDF, and report any remaining discrepancies.
+
 ## Verification before delivery
 
 For menu content, code, style, or artwork changes:
@@ -224,8 +244,9 @@ PyMuPDF. Layout coordinates are in points on a 612 × 792 page. The
 ### Prepare another edition
 
 1. Start from the commit containing the edition you want to reproduce. The
-   script reads the menu data and artwork from that checkout. For shared
-   product or price changes, edit the screen data. For print-specific changes,
+   script reads the menu data and artwork from that checkout. Follow the
+   comparison and approval workflow above for shared product or price changes.
+   For print-specific changes,
    edit the relevant drawing function. The v1 cup selection includes the two
    strawberry cups. The Dubai cup uses `assets/dubai-chocolate-strawberry-cup.png`.
    The printed Sahlab panel shows $4.99 and “Perfect for Winter and Ice Fishing!”.
