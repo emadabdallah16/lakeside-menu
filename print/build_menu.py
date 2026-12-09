@@ -192,8 +192,9 @@ def draw_footer(page):
     page.fill(21, 731, 570, 41)
     page.line(21, 591, 731, .9)
     page.text(32, 747, "5003 Lakeshore Dr., Sylvan Lake AB T4S 1R3", "bold", 11.5)
-    contacts = [(48, "lakeside.convenience"), (238, "Lakeside Convenience"),
-                (431, "lakeside.sylvanlake")]
+    page.text(578, 747, "Call (780) 849-2577 for pickup or delivery", "bold", 11.5, INK, "right")
+    contacts = [(48, "lakeside.convenience"), (197, "Lakeside Convenience"),
+                (346, "lakeside.sylvanlake")]
     for x, handle in contacts:
         page.text(x, 764, handle, "contact", 10.4)
 
@@ -204,10 +205,10 @@ def draw_footer(page):
     pdf.roundRect(33, HEIGHT - 765.1, 9.5, 9.5, 2.6, stroke=1, fill=0)
     pdf.circle(37.75, HEIGHT - 760.35, 2.35, stroke=1, fill=0)
     pdf.circle(40.6, HEIGHT - 757.6, 0.65, stroke=0, fill=1)
-    pdf.circle(227.75, HEIGHT - 760.6, 5.35, stroke=0, fill=1)
-    page.text(228, 766.4, 'f', 'bold', 12.2, PAPER, 'center')
+    pdf.circle(186.75, HEIGHT - 760.6, 5.35, stroke=0, fill=1)
+    page.text(187, 766.4, 'f', 'bold', 12.2, PAPER, 'center')
     pdf.saveState()
-    pdf.translate(415.5, HEIGHT - 765)
+    pdf.translate(330.5, HEIGHT - 765)
     pdf.scale(0.52, 0.52)
     path = pdf.beginPath()
     path.moveTo(12, 20)
@@ -226,7 +227,7 @@ def draw_footer(page):
     pdf.drawPath(path, fill=1, stroke=0)
     pdf.restoreState()
     pdf.saveState()
-    pdf.translate(483, HEIGHT - 748)
+    pdf.translate(483, HEIGHT - 765)
     pdf.scale(0.84, 0.84)
     pdf.scale(0.56, 0.56)
     path = pdf.beginPath()
@@ -242,7 +243,7 @@ def draw_footer(page):
     pdf.setFillColor(HexColor('#000000'))
     pdf.drawPath(path, stroke=0, fill=1)
     pdf.restoreState()
-    page.text(578, 748, 'DoorDash', 'bold', 14.8, INK, 'right')
+    page.text(578, 765, 'DoorDash', 'bold', 14.8, INK, 'right')
 
 
 def draw_header(page, brand, waffles, dubai_cup):

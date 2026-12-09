@@ -11,7 +11,7 @@ To add a screen, place its standalone page and assets in a new folder (for examp
 
 ## Printed menu
 
-[Download the dessert menu (v1, PDF)](print/lakeside-dessert-menu-v1.pdf).
+[Download the dessert menu (v2, PDF)](print/lakeside-dessert-menu-v2.pdf).
 Print single-sided on US Letter paper in portrait at 100%.
 See the [print build and revision instructions](AGENTS.md#printed-dessert-menu).
 
