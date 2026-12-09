@@ -176,6 +176,26 @@ serving claims, or badges to fill space. Preserve safe text escaping, screen
 selection, viewport fitting, and fullscreen behavior. Menu updates require a manual
 browser reload. Keep the TV pages free of automatic reloads and update checks.
 
+### Compare the TVs and brochure before syncing
+
+For every menu task, compare both TV screens with the current released brochure
+linked in the README. Check the actual PDF and the visible TV content, including
+item lists, displayed prices by size, availability, add-ons, and offer wording.
+A price in the data may be hidden on screen by a status banner. A print edition
+may also have an intentionally different selection or caption.
+
+Report discrepancies to the user as findings. For each one, name the item,
+state what each format shows, and identify the proposed change and its target.
+Include any difference a requested edit would introduce. A request to change
+one format authorizes that edit only. Wait for explicit user approval before
+propagating it to the other format or resolving any other finding.
+
+After approval, apply only the agreed changes. Use `screen1-data.js` and
+`screen2-data.js` for shared item lists and prices. When rebuilding print,
+compare the proof with the released PDF too, so unrelated changes from the
+shared data are flagged before publication. Verify the approved changes on
+both screens and in the resulting PDF, and report any remaining discrepancies.
+
 ## Verification before delivery
 
 For menu content, code, style, or artwork changes:
@@ -193,3 +213,51 @@ For menu content, code, style, or artwork changes:
 For documentation-only changes, review the diff and check guidance against the
 current source; no runtime tests are required. Report any verification you could
 not perform rather than claiming it passed.
+
+## Printed dessert menu
+
+The approved v1 handout is [print/lakeside-dessert-menu-v1.pdf](print/lakeside-dessert-menu-v1.pdf).
+Print one-sided on US Letter, portrait, at actual size (100%). Each released
+edition has its own filename so existing download links keep referring to the
+same menu.
+
+### Build a proof
+
+From the repository root, use Python 3.12, Node.js and the Liberation Serif,
+Sans and Mono TrueType fonts. On Debian or Ubuntu these fonts are available
+in the Liberation fonts package. The builder also accepts the directory
+containing the TTF files via `--font-dir PATH`.
+
+```sh
+python3.12 -m venv .venv-export
+. .venv-export/bin/activate
+python -m pip install -r print/requirements.txt
+python print/build_menu.py
+```
+
+The default proof is `output/lakeside-dessert-menu.pdf`. The print builder
+loads both screen data files with Node, embeds local product photos using
+Pillow, typesets the page with ReportLab, and compresses the photos with
+PyMuPDF. Layout coordinates are in points on a 612 × 792 page. The
+`draw_*` functions in `print/build_menu.py` are organized by printed section.
+
+### Prepare another edition
+
+1. Start from the commit containing the edition you want to reproduce. The
+   script reads the menu data and artwork from that checkout. Follow the
+   comparison and approval workflow above for shared product or price changes.
+   For print-specific changes,
+   edit the relevant drawing function. The v1 cup selection includes the two
+   strawberry cups. The Dubai cup uses `assets/dubai-chocolate-strawberry-cup.png`.
+   The printed Sahlab panel shows $4.99 and “Perfect for Winter and Ice Fishing!”.
+   Edit the contact details and social handles in `draw_footer`.
+2. Build the proof and check it at actual size. Compare names, prices, sauce
+   and topping limits, and contact details against the intended edition.
+   Check the three photos on the oval, scoop ribbon, space below the Hot
+   Drinks rule, and footer. The layout has fixed print space, so adding an
+   item or category may require adjusting the rows. Confirm the PDF is one
+   portrait Letter page.
+3. To publish v2, run
+   `python print/build_menu.py --output print/lakeside-dessert-menu-v2.pdf`.
+   Update the README download link, then include the new PDF and its source
+   changes together in the pull request. Keep the v1 PDF at its original path.

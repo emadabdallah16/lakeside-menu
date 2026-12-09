@@ -9,6 +9,12 @@ To add a screen, place its standalone page and assets in a new folder (for examp
 - TV 1: https://emadabdallah16.github.io/lakeside-menu/screen1.html
 - TV 2: https://emadabdallah16.github.io/lakeside-menu/screen2.html
 
+## Printed menu
+
+[Download the dessert menu (v1, PDF)](print/lakeside-dessert-menu-v1.pdf).
+Print single-sided on US Letter paper in portrait at 100%.
+See the [print build and revision instructions](AGENTS.md#printed-dessert-menu).
+
 ## Enable GitHub Pages
 In this repository go to **Settings → Pages → Build and deployment**. Select **Deploy from a branch**, **main**, **/(root)**, then **Save**. URLs work after Pages deployment.
 
