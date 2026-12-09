@@ -125,7 +125,8 @@ level and check both TVs after any type-size change.
 - Keep item names and prices aligned on a shared heading row, descriptions below,
   and illustrations beside the copy. Prices must remain fully visible and unbroken.
   Keep full item and ingredient names on one line whenever they fit at the existing
-  type size. Wrap between whole ingredient names where possible. When a long item name
+  type size. Use nonbreaking spaces within phrases such as **Fruit Bowl** and **Ice Cream**
+  so that line breaks fall between logical groups of words. When a long item name
   must wrap, leave enough space to clear adjacent rows and artwork.
 - The brand bar and Hot Drinks heading tilt -2 degrees. The scoop panel tilts -1
   degree. Keep the waffle category headings level in blue ink on paper and
