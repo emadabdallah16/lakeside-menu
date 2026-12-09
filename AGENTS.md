@@ -193,3 +193,50 @@ For menu content, code, style, or artwork changes:
 For documentation-only changes, review the diff and check guidance against the
 current source; no runtime tests are required. Report any verification you could
 not perform rather than claiming it passed.
+
+## Printed dessert menu
+
+The approved v1 handout is [print/lakeside-dessert-menu-v1.pdf](print/lakeside-dessert-menu-v1.pdf).
+Print one-sided on US Letter, portrait, at actual size (100%). Each released
+edition has its own filename so existing download links keep referring to the
+same menu.
+
+### Build a proof
+
+From the repository root, use Python 3.12, Node.js and the Liberation Serif,
+Sans and Mono TrueType fonts. On Debian or Ubuntu these fonts are available
+in the Liberation fonts package. The builder also accepts the directory
+containing the TTF files via `--font-dir PATH`.
+
+```sh
+python3.12 -m venv .venv-export
+. .venv-export/bin/activate
+python -m pip install -r print/requirements.txt
+python print/build_menu.py
+```
+
+The default proof is `output/lakeside-dessert-menu.pdf`. The print builder
+loads both screen data files with Node, embeds local product photos using
+Pillow, typesets the page with ReportLab, and compresses the photos with
+PyMuPDF. Layout coordinates are in points on a 612 × 792 page. The
+`draw_*` functions in `print/build_menu.py` are organized by printed section.
+
+### Prepare another edition
+
+1. Start from the commit containing the edition you want to reproduce. The
+   script reads the menu data and artwork from that checkout. For shared
+   product or price changes, edit the screen data. For print-specific changes,
+   edit the relevant drawing function. The v1 cup selection includes the two
+   strawberry cups. The Dubai cup uses `assets/dubai-chocolate-strawberry-cup.png`.
+   The printed Sahlab panel shows $4.99 and “Perfect for Winter and Ice Fishing!”.
+   Edit the contact details and social handles in `draw_footer`.
+2. Build the proof and check it at actual size. Compare names, prices, sauce
+   and topping limits, and contact details against the intended edition.
+   Check the three photos on the oval, scoop ribbon, space below the Hot
+   Drinks rule, and footer. The layout has fixed print space, so adding an
+   item or category may require adjusting the rows. Confirm the PDF is one
+   portrait Letter page.
+3. To publish v2, run
+   `python print/build_menu.py --output print/lakeside-dessert-menu-v2.pdf`.
+   Update the README download link, then include the new PDF and its source
+   changes together in the pull request. Keep the v1 PDF at its original path.
