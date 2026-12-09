@@ -14,7 +14,12 @@ window.LAKESIDE_MENU = {
       {
         name: 'Dubai Chocolate Strawberry Cup', price: '$13',
         note: 'Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
-        image: 'assets/pistachio-strawberry-cup-photo.png'
+        image: 'assets/dubai-chocolate-strawberry-cup.png'
+      },
+      {
+        name: 'Bubble Waffle Fruit\u00a0Bowl', price: '$12',
+        note: 'Bubble Waffle Bites, Strawberries, Banana, Ice\u00a0Cream, Milk & White\u00a0Chocolate',
+        image: 'assets/bubble-waffle-fruit-bowl.png'
       }
     ],
     drinks: {

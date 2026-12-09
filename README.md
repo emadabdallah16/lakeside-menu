@@ -46,7 +46,8 @@ headings read **Sauces** and **Toppings**. Each Build-Your-Own description gives
 the selection limits for that waffle. The
 `recommendedSauces` list marks sauce names with a brick-red star explained by the
 legend below the sauce list. Keep the existing font families and sizes for routine
-copy edits, and keep full item and ingredient names on one line whenever they fit.
+copy edits. When a name or description wraps, break between phrases. Use nonbreaking
+spaces to keep words that belong together, such as **Fruit Bowl** and **Ice Cream**, on the same line.
 Both cup descriptions use the shared 26px type. The Belgian Chocolate Strawberry
 Cup has a rectangular Union Jack toothpick flag at its right edge beside an
 ochre **London Style!** banner.

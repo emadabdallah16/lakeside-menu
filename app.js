@@ -32,7 +32,7 @@
     return `
     <h1 class="visually-hidden">${esc(data.title)}</h1>
     <main class="menu-columns" aria-label="${esc(data.title)}">
-      <section class="cups-section" aria-label="Strawberry cups">
+      <section class="cups-section" aria-label="Strawberry cups and special">
         ${cups.map((item, index) => `
           <article class="cup-row" aria-labelledby="cup-${index}">
             <div class="cup-photo-space photo-backdrop">
