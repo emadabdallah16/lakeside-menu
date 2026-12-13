@@ -102,8 +102,12 @@ level and check both TVs after any type-size change.
   visible without scrolling, stretching, or cropping.
 - Both TVs use 28px vertical and 44px horizontal canvas padding, an 80px brand bar,
   a 20px header gap, and a 48px column gap.
-- Screen 1 gives the two strawberry cup rows the full height of the 824px left
-  column. The right column places the 266px scoop panel above the compact Hot Drinks
+- Screen 1 divides the 824px left column between the two strawberry cups and
+  the Bubble Waffle Fruit Bowl. Keep `nameBreakAfter: 2` on both cups so the
+  first line ends with **Chocolate** and the second reads **Strawberry Cup**.
+  Use the same break after **Bubble Waffle** in the fruit bowl name.
+  Reserve space above the Belgian title for the banner.
+  The right column places the 266px scoop panel above the compact Hot Drinks
   section with a 28px gap. Keep drink names, descriptions and the Sahlab photo
   on the left of the Hot Drinks table. Put shared Regular and Large headings above
   right-aligned prices. Leave unavailable sizes blank.
@@ -124,10 +128,14 @@ level and check both TVs after any type-size change.
   the labels and stars. Toppings use two compact, equal-width columns.
 - Keep item names and prices aligned on a shared heading row, descriptions below,
   and illustrations beside the copy. Prices must remain fully visible and unbroken.
-  Keep full item and ingredient names on one line whenever they fit at the existing
-  type size. Use nonbreaking spaces within phrases such as **Fruit Bowl** and **Ice Cream**
-  so that line breaks fall between logical groups of words. When a long item name
-  must wrap, leave enough space to clear adjacent rows and artwork.
+  Both TVs use fixed line breaks. Keep product names, sizes, add-ons, sauces
+  and toppings on one line unless the data explicitly sets a break.
+  Use `nameBreakAfter` for the number of words on the first line of a product
+  name and `\n` between lines of a description. Break between whole ingredients.
+  Preserve the full name for print. Use `fitMenuText` to shrink only text that
+  exceeds its available width. Never allow automatic wrapping or clipping.
+  Keep wide inline prices within 30% of the heading row. Review long edits for
+  legibility at TV distance even when they fit.
 - The brand bar and Hot Drinks heading tilt -2 degrees. The scoop panel tilts -1
   degree. Keep the waffle category headings level in blue ink on paper and
   leave 22px between each heading and its menu. Align Waffle Sticks with the
@@ -156,7 +164,7 @@ Screen 1 shows the two strawberry cups and Sahlab. Screen 2 shows the tree-shape
 waffle stick and the caramel bubble waffle, with the bubble waffle placed beside
 the top recipes. Preserve their natural colors with normal
 blending. Place static ochre or seafoam ovals and subtle offset ink dots behind
-the photos and keep texture clear of text. The cup photo areas are 354px high.
+the photos and keep texture clear of text. The cup photo areas are 224px high.
 Preserve full photo coverage through the wobble and keep copy and prices clear.
 Record new or replacement artwork provenance in `assets/README.md`, including
 any edits and reconstructed details. The lighthouse is a simplified store motif.
@@ -207,6 +215,8 @@ For menu content, code, style, or artwork changes:
    such as 1280 × 720. Check a different aspect ratio when modifying canvas fitting.
 3. Check long names, description wrapping, every visible price, footer spacing,
    artwork overlap, and tilted edges. Confirm both screens use the same design system.
+   For item text, layout, banner, or price changes, run the browser check described in
+   the README with both standard and wider text.
 4. For motion or control changes, check reduced motion, keyboard focus, and
    fullscreen entry/exit as applicable.
 

@@ -21,7 +21,7 @@ In this repository go to **Settings → Pages → Build and deployment**. Select
 ## Edit your menu
 Edit `screen1-data.js` or `screen2-data.js` in GitHub and commit changes. Prices set to `null` are deliberately hidden until confirmed. Once changes are published, manually reload the menu URL on each TV to pick them up.
 
-TV 1 gives the Belgian and Dubai strawberry cups the full left column. The Ice Cream section sits above Hot Drinks on the right. Hot Chocolate, French Vanilla Cappuccino, and Mocha Latte Cappuccino cost **$2.99 Regular** or **$3.99 Large**. Sahlab displays **Coming Soon!!!**. Remove its `status` field to show the Large price of **$4.99**. Edit `screen1.cups`, `screen1.scoops`, or `screen1.drinks.items` in the menu data. Add `prices.regular` and `prices.large` for the sizes each drink offers. The cups are **$9** and **$13**, and scoops cost **$2.99 / $3.99 / $6.99 / $8.99** for kids / one / two / three scoops. Waffle cone and up to three toppings are each **+$1.50**.
+TV 1 shows the Belgian and Dubai strawberry cups above the Bubble Waffle Fruit Bowl in the left column. The Ice Cream section sits above Hot Drinks on the right. Hot Chocolate, French Vanilla Cappuccino, and Mocha Latte Cappuccino cost **$2.99 Regular** or **$3.99 Large**. Sahlab displays **Coming Soon!!!**. Remove its `status` field to show the Large price of **$4.99**. Edit `screen1.cups`, `screen1.scoops`, or `screen1.drinks.items` in the menu data. Add `prices.regular` and `prices.large` for the sizes each drink offers. The cups are **$11** and **$15**, the bowl is **$15**, and scoops cost **$2.99 / $3.99 / $6.99 / $8.99** for kids / one / two / three scoops. Waffle cone and up to three toppings are each **+$1.50**.
 
 TV 2 has Waffle Sticks on the left and Ice Cream Bubble Waffle on the right. Each category lists three recipes followed by its Build-Your-Own item. Edit each category's `options` and `image` under `screen2.waffles`. Belgian and Biscoff waffle sticks are **$6**, Dubai Chocolate is **$7**, and Build-Your-Own Waffle Stick is **$7.50**. The three named bubble waffles are **$9** each and Build-Your-Own Bubble Waffle is **$10**. Edit `screen2.customization` to update the shared sauce and topping lists below both columns.
 
@@ -40,9 +40,9 @@ Both TVs use the Retro Parlour palette with paper-yellow `#E8E0C0`, deep blue in
 
 The TV palette targets at least 7:1 computed sRGB contrast for all menu text and prices. The ratios are approximately 9.6:1 for blue on paper, 8.4:1 for blue on the scoop panel, 7.16:1 for brick prices on paper, and 7.13:1 for dark brown on ochre. The Hot Drinks heading uses a one-pixel colored offset for a subtle printed edge. Check readability on the store TVs under store lighting, where calibration, glare, and viewing distance affect legibility. [W3C enhanced contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
 
-TV 1 uses the two strawberry cup and Sahlab photo cutouts. TV 2 uses the tree-shaped waffle stick and caramel bubble waffle cutouts. The caramel bubble waffle sits beside the top recipes. Both TVs preserve the photos' natural colors with normal blending. The photos sway gently by 1.2 degrees on a staggered ten-second loop and stay still when reduced motion is enabled. Replace image paths in the screen data files to use different artwork. [Image provenance, edits, and prompts](assets/README.md)
+TV 1 uses the strawberry cup, fruit bowl, and Sahlab photo cutouts. TV 2 uses the tree-shaped waffle stick and caramel bubble waffle cutouts. The caramel bubble waffle sits beside the top recipes. Both TVs preserve the photos' natural colors with normal blending. The photos sway gently by 1.2 degrees on a staggered ten-second loop and stay still when reduced motion is enabled. Replace image paths in the screen data files to use different artwork. [Image provenance, edits, and prompts](assets/README.md)
 
-Both TVs share the raised **Lakeside Convenience** brand bar, italic serif product names, and dashed row dividers. TV 1 uses two full-height cup rows on the left, with larger photos beside the item names and prices. The **Best-Priced Scoops in Sylvan Lake!** caption floats above the tilted scoop panel at the upper right. The compact Hot Drinks section sits below it, with **Perfect for Winter!** beside Sahlab. TV 2 sets **Waffle Sticks** and **Ice Cream Bubble Waffle** in 66px bold italic Times New Roman, with a light ink stroke, underlines, and level baselines. A 22px gap separates each heading from its menu. Waffle Sticks aligns with the recipe names, and the bubble waffle heading sits closer to the center of its column. The Build-Your-Own text is inset, and prices share a right edge within each column. A double rule spans the shared footer.
+Both TVs share the raised **Lakeside Convenience** brand bar, italic serif product names, and dashed row dividers. TV 1 uses three equal rows on the left, with larger photos beside the item names and prices. The **Best-Priced Scoops in Sylvan Lake!** caption floats above the tilted scoop panel at the upper right. The compact Hot Drinks section sits below it, with **Perfect for Winter!** beside Sahlab. TV 2 sets **Waffle Sticks** and **Ice Cream Bubble Waffle** in 66px bold italic Times New Roman, with a light ink stroke, underlines, and level baselines. A 22px gap separates each heading from its menu. Waffle Sticks aligns with the recipe names, and the bubble waffle heading sits closer to the center of its column. The Build-Your-Own text is inset, and prices share a right edge within each column. A double rule spans the shared footer.
 
 The Hot Drinks table keeps item names and notes on the left, with shared Regular and Large headings over right-aligned 32px prices. The Hot Chocolate topping note sits below its name, and the Sahlab banner spans both price columns in its row.
 
@@ -51,18 +51,35 @@ use **bold (700)** text on both TVs for distance readability. The shared footer
 headings read **Sauces** and **Toppings**. Each Build-Your-Own description gives
 the selection limits for that waffle. The
 `recommendedSauces` list marks sauce names with a brick-red star explained by the
-legend below the sauce list. Keep the existing font families and sizes for routine
-copy edits. When a name or description wraps, break between phrases. Use nonbreaking
-spaces to keep words that belong together, such as **Fruit Bowl** and **Ice Cream**, on the same line.
+legend below the sauce list.
+
+Both TVs use fixed line breaks. Names, scoop sizes, add-ons, sauces and toppings
+stay on one line by default. Set `nameBreakAfter` to the number of words on the
+first line for a two-line product name. Use `\n` to separate description lines
+in the data files. Keep each ingredient together. The menu checks the rendered
+width at startup, after fonts load, on resize and when fullscreen changes.
+Only text that needs more room shrinks. Inline prices can use up to 30% of the
+heading width, leaving room for the name.
+
 Both cup descriptions use the shared 26px type. The Belgian Chocolate Strawberry
 Cup has a rectangular Union Jack toothpick flag at its right edge beside an
 ochre **London Style!** banner.
+The banner has reserved space above the Belgian title. Keep `nameBreakAfter: 2`
+in both strawberry cup entries to put **Belgian Chocolate** or **Dubai Chocolate**
+on the first line and **Strawberry Cup** on the second. The fruit bowl uses
+the same setting to break after **Bubble Waffle**.
 
 ## Local preview and checks
 
 From this directory, run `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/screen1.html` or `http://127.0.0.1:8000/screen2.html`. `index.html` opens the menu chooser; `index.html?screen=2` displays TV 2.
 
 Run `node --test tests/menu.test.js` for checks covering screen selection, confirmed and hidden prices, safe text rendering, assets, viewport scaling, fullscreen changes and fallbacks, setup controls, and manual-only refresh behavior. No package installation is required.
+
+For an additional browser check, run `node --test tests/menu-layout.browser.js` with
+the Node `playwright` package and its Chromium browser installed. Set
+`CHROME_CHANNEL=chrome` to use installed Chrome. The check measures item line
+counts, overflow, and spacing beside prices and stickers on both TVs at 720p,
+1080p, and 4K with standard and wider text.
 
 ## Export a high-resolution PNG
 
