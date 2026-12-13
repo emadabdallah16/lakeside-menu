@@ -20,6 +20,7 @@ html, body {
 
 /* Compose at 1080p; app.js fits this entire canvas to either TV. */
 #stage {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   position: fixed; top: 0; left: 0; width: 1920px; height: 1080px;
   padding: 28px 44px; overflow: hidden; transform-origin: top left;
   background: var(--paper); display: grid;
@@ -71,11 +72,19 @@ html, body {
   min-width: 0; margin: 0; font: italic 700 48px/1.04 'Times New Roman', Times, serif;
   letter-spacing: -1px;
 }
-.item-description { margin: 8px 0 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
+/* Only authored breaks are allowed. fitMenuText fits wider fonts to these boxes. */
+.item-name, .section-title, .drink-size-heading, .scoop-prices dt,
+.scoop-addons li, .customization-lists li, .customization-lists h2 {
+  min-width: 0; white-space: nowrap;
+}
+.cup-copy .item-name, .waffle-option .item-name { flex: 1; }
+.item-description { margin: 8px 0 0; font: 700 26px/1.25 'Courier New', Courier, monospace; white-space: pre; }
 .item-price {
   flex: 0 0 auto; white-space: nowrap; color: var(--brick);
   font: 700 48px/1 'Times New Roman', Times, serif;
 }
+/* Leave room for the name even with wide price digits and cents. */
+.option-heading .item-price { max-width: 30%; }
 .product-photo {
   display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: normal;
   transform: scale(var(--photo-scale, 1.06)); transform-origin: 50% 80%;
@@ -107,6 +116,8 @@ html, body {
   min-width: 0; min-height: 0;
 }
 .cup-copy { min-width: 0; }
+/* Reserve the top of the row for the flag and banner even if the note wraps. */
+.cup-copy.has-banner { align-self: start; padding-top: 84px; }
 .cup-copy .item-description { margin-top: 10px; }
 .cup-style-label {
   position: absolute; top: -20px; left: 181px;
@@ -136,7 +147,7 @@ html, body {
 .drinks-menu tr { border-bottom: 2px dashed var(--rule); }
 .drinks-menu .drink-size-heading, .drink-price { width: 128px; text-align: right; }
 .drink-size-heading { font: 700 1em/1.2 Helvetica, Arial, sans-serif; }
-.drink-price .item-price { font-size: 32px; }
+.drink-price .item-price { display: block; font-size: 32px; }
 .drinks-menu .drink-status { vertical-align: top; }
 .menu-sticker.drink-status-banner {
   display: block; padding: 14px 4px;
@@ -145,7 +156,7 @@ html, body {
 }
 .drink-details { display: flex; align-items: center; gap: 24px; }
 .drink-copy { flex: 1; min-width: 0; }
-.drink-copy .item-description { font-size: 24px; text-wrap: balance; }
+.drink-copy .item-description { font-size: 24px; }
 .drink-photo-space { flex: 0 0 150px; height: 156px; }
 .drink-photo-space::before, .drink-photo-space::after { width: 146px; height: 146px; }
 .drink-photo { animation-delay: -8s; }
@@ -168,14 +179,13 @@ html, body {
 .scoop-prices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; margin: 8px 0 10px; text-align: center; }
 .scoop-prices dt { font: 700 26px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-prices dd { margin: 3px 0 0; }
-.scoop-price { font: 700 44px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
+.scoop-price { display: block; font: 700 44px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
 .scoop-addons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; padding: 10px 0 0; margin: 0; list-style: none; border-top: 2px dashed var(--rule); text-align: center; }
-.scoop-addons li { display: grid; gap: 3px; font: 700 24px/1.15 Helvetica, Arial, sans-serif; }
+.scoop-addons li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; font: 700 24px/1.15 Helvetica, Arial, sans-serif; }
 .scoop-addon-price { font: 700 32px/1 'Times New Roman', Times, serif; color: var(--ink); white-space: nowrap; }
 /* Screen 2 */
 .waffle-screen {
   display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 24px; min-height: 0;
-  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 .waffle-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .waffle-section {
@@ -218,10 +228,8 @@ html, body {
 .waffle-option:last-child {
   justify-content: start; margin-inline-start: 76px; padding-top: 16px; border-bottom: 0;
 }
-.waffle-option:last-child .item-name { flex: 1; white-space: nowrap; }
-.waffle-option .item-description { white-space: pre-line; }
 .customization-lists {
-  display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px;
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px;
   border-top: 4px double var(--ink); padding: 16px 8px 0;
 }
 .customization-lists h2 {
@@ -236,13 +244,14 @@ html, body {
   font: 700 26px/1.3 'Courier New', Courier, monospace;
 }
 ul.sauce-list {
-  grid-template-columns: var(--choice-column-width) max-content var(--choice-column-width);
+  --choice-column-width: min(19ch, 31%);
+  grid-template-columns: var(--choice-column-width) minmax(0, max-content) var(--choice-column-width);
   column-gap: 104px;
   grid-template-rows: repeat(3, auto); grid-auto-flow: column;
 }
 .sauce-list li { display: flex; align-items: baseline; padding-inline-end: 8px; }
 .sauce-list .recommendation-star { margin-inline-start: auto; }
-.topping-list { grid-template-columns: repeat(2, var(--choice-column-width)); }
+.topping-list { grid-template-columns: repeat(2, min(var(--choice-column-width), 48%)); }
 .recommendation-star { color: var(--brick); font-size: 1.25em; line-height: 0; }
 .recommendation-legend { margin: 8px 0 0; font: 700 26px/1.25 'Courier New', Courier, monospace; }
 @media (prefers-reduced-motion: reduce) {

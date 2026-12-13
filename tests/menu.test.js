@@ -51,7 +51,7 @@ test('all entry points select the intended TV and its complete menu', () => {
   for (const options of [{}, { path: '/screen1.html' }, { search: '?screen=1' }]) {
     const { stage } = render(options);
     assert.equal(stage.className, 'screen1');
-    for (const name of ['Belgian Chocolate Strawberry Cup', 'Dubai Chocolate Strawberry Cup', 'Ice Cream', 'Hot Drinks', 'Sahlab', 'Hot Chocolate', 'French Vanilla Cappuccino', 'Mocha Latte Cappuccino']) {
+    for (const name of ['Belgian Chocolate<br>Strawberry Cup', 'Dubai Chocolate<br>Strawberry Cup', 'Ice Cream', 'Hot Drinks', 'Sahlab', 'Hot Chocolate', 'French Vanilla Cappuccino', 'Mocha Latte Cappuccino']) {
       assert.ok(stage.innerHTML.includes(name));
     }
     assert.ok(!stage.innerHTML.includes('Waffle Sticks'));
@@ -69,7 +69,8 @@ test('all entry points select the intended TV and its complete menu', () => {
 test('only confirmed prices appear; new prices can be added through menu data', () => {
   const first = render().stage.innerHTML;
   assert.equal((first.match(/\$6\.99/g) || []).length, 1, 'only the two-scoop serving uses $6.99');
-  for (const amount of ['$11', '$15', '$12']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
+  const cupPrices = Array.from(first.matchAll(/<article class="cup-row"[\s\S]*?<span class="item-price">([^<]+)<\/span>/g), match => match[1]);
+  assert.deepEqual(cupPrices, ['$11', '$15', '$15']);
   assert.equal((first.match(/class="item-price"/g) || []).length, 9, 'two cup prices, one bowl price, and six drink prices');
   assert.ok(!first.includes('$4.99'), 'the Sahlab banner covers its price');
   assert.ok(first.includes('Lakeside Convenience'));
@@ -103,7 +104,7 @@ test('menu text and image attributes are escaped', () => {
   } }).stage.innerHTML;
   assert.ok(!html.includes('<script>'));
   assert.ok(html.includes('&lt;script&gt;'));
-  assert.ok(html.includes('Cookies &amp; &quot;cream&quot;'));
+  assert.ok(html.includes('Cookies &amp;<br>&quot;cream&quot;'));
   assert.ok(html.includes('src="art.jpg&quot; onerror=&quot;alert(1)"'));
   assert.ok(html.includes('Regular &lt;12oz&gt;'));
   assert.ok(html.includes('(with &quot;Whipping Cream&quot; &amp; Marshmallow)'));
@@ -121,14 +122,14 @@ test('screen 1 lists both cups beside scoops and the drink sizes and prices', ()
   assert.deepEqual(sections, ['cups-section', 'scoops-section', 'drinks-section']);
   assert.equal((html.match(/<img /g) || []).length, 5, 'two cups, the bowl, the flag, and the Sahlab photo');
   assert.ok(html.includes('<p class="item-description">Strawberries, Milk Chocolate</p>'));
-  assert.ok(html.includes('<p class="item-description">Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios</p>'));
+  assert.ok(html.includes('<p class="item-description">Strawberries, Milk\u00a0Chocolate,\nPistachio\u00a0Cream, Kataifi,\nCrushed\u00a0Pistachios</p>'));
   const cupRows = Array.from(html.matchAll(/<article class="cup-row"[\s\S]*?<\/article>/g), ([row]) => row);
   assert.ok(cupRows[0].includes('<span class="menu-sticker cup-style-banner">London Style!</span>'));
-  assert.ok(cupRows[2].includes('Bubble Waffle Fruit\u00a0Bowl'));
-  assert.ok(cupRows[2].includes('Ice\u00a0Cream'));
-  assert.ok(cupRows[2].includes('<span class="item-price">$12</span>'));
+  assert.ok(cupRows[2].includes('Bubble Waffle<br>Fruit\u00a0Bowl'));
+  assert.ok(cupRows[2].includes('Bubble Waffle Bites,\nStrawberries, Banana, Ice\u00a0Cream,\nMilk &amp; White\u00a0Chocolate'));
+  assert.ok(cupRows[2].includes('<span class="item-price">$15</span>'));
   assert.ok(!cupRows[1].includes('London Style'));
-  assert.ok(html.includes('Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping'));
+  assert.ok(html.includes('Warm, Rich Mediterranean\nMilk Drink With Cinnamon,\nCoconut, Pistachio Topping'));
   assert.ok(html.includes('Perfect for Winter!'));
   const headings = Array.from(html.matchAll(/<th scope="col" class="drink-size-heading">([^<]+)<\/th>/g), ([, size]) => size);
   assert.deepEqual(headings, ['Regular', 'Large']);
@@ -155,7 +156,13 @@ test('screen 2 lists both sets of waffle recipes above one shared customization 
     ['Belgian', 'Biscoff', 'Dubai Chocolate', 'Build-Your-Own Waffle Stick'],
     ['Triple Chocolate Crunch', 'Oreo Avalanche', 'Biscoff Caramel Crunch', 'Build-Your-Own Bubble Waffle']
   ]);
-  for (const note of ['Milk Chocolate, Oreo Crumb, White Drizzle', 'Biscoff Sauce, Biscoff Crumb, White Drizzle', 'Milk Chocolate, Pistachio Cream, Kataifi, Crushed\u00a0Pistachios']) {
+  for (const note of [
+    'Milk Chocolate, Oreo Crumb, White Drizzle',
+    'Biscoff Sauce, Biscoff Crumb, White Drizzle',
+    'Milk Chocolate, Pistachio Cream, Kataifi,\nCrushed\u00a0Pistachios',
+    'Dutch Chocolate Ice Cream,\nMilk\u00a0Chocolate\u00a0Sauce, Oreo Crumb',
+    'French Vanilla Ice Cream, Biscoff Sauce,\nCaramel Sauce, Biscoff Crumb',
+  ]) {
     assert.ok(html.includes(`<p class="item-description">${note}</p>`), `Missing waffle description: ${note}`);
   }
   assert.ok(html.includes('<p class="item-description">Pick up to 2 Sauces and 3 Toppings</p>'));

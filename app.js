@@ -26,6 +26,15 @@
       </div>
     </header>`;
 
+  // Keep the complete name in the data for the print menu.
+  function itemName({ name, nameBreakAfter }) {
+    const text = esc(name);
+    if (!nameBreakAfter) return text;
+    const words = text.split(' ');
+    if (nameBreakAfter >= words.length || nameBreakAfter < 1) return text;
+    return words.slice(0, nameBreakAfter).join(' ') + '<br>' + words.slice(nameBreakAfter).join(' ');
+  }
+
   function renderCupsAndDrinks() {
     const { cups, scoops, drinks } = data;
 
@@ -43,9 +52,9 @@
                   <span class="menu-sticker cup-style-banner">${esc(item.styleLabel.text)}</span>
                 </div>` : ''}
             </div>
-            <div class="cup-copy">
+            <div class="cup-copy${item.styleLabel ? ' has-banner' : ''}">
               <div class="option-heading">
-                <h2 class="item-name" id="cup-${index}">${esc(item.name)}</h2>
+                <h2 class="item-name" id="cup-${index}">${itemName(item)}</h2>
                 ${price(item.price, 'item-price')}
               </div>
               <p class="item-description">${esc(item.note)}</p>
@@ -78,7 +87,7 @@
                     <div class="drink-details">
                       <div class="drink-copy">
                         <div class="option-heading">
-                          <h3 class="item-name">${esc(item.name)}</h3>
+                          <h3 class="item-name">${itemName(item)}</h3>
                           ${item.sticker ? `<span class="menu-sticker winter-sticker">${esc(item.sticker)}</span>` : ''}
                         </div>
                         ${item.note ? `<p class="item-description">${esc(item.note)}</p>` : ''}
@@ -120,7 +129,7 @@
               <ol class="waffle-options">
                 ${category.options.map(item => `
                   <li class="waffle-option">
-                    <div class="option-heading"><h3 class="item-name">${esc(item.name)}</h3>${price(item.price, 'item-price')}</div>
+                    <div class="option-heading"><h3 class="item-name">${itemName(item)}</h3>${price(item.price, 'item-price')}</div>
                     ${item.note ? `<p class="item-description">${esc(item.note)}</p>` : ''}
                   </li>`).join('')}
               </ol>
@@ -149,9 +158,27 @@
   }
 
   root.innerHTML = header + (screen === 'screen1' ? renderCupsAndDrinks() : renderWaffleMenu());
-  const buildYourOwnTitles = screen === 'screen2'
-    ? Array.from(root.querySelectorAll('.waffle-option:last-child .item-name'))
-    : [];
+  const fittedText = root.querySelectorAll(`
+    .item-name, .item-description, .section-title,
+    .scoop-prices dt, .scoop-addons li > span:first-child,
+    .item-price, .scoop-price, .scoop-addon-price, .drink-size-heading, .drink-status-banner,
+    .customization-lists li, .customization-lists h2
+  `);
+
+  function fitMenuText() {
+    // Reset to the design size. Layout widths exclude the canvas transform.
+    for (const text of fittedText) text.style.fontSize = '';
+    for (const text of fittedText) {
+      const available = text.clientWidth;
+      if (!available || text.scrollWidth <= available) continue;
+      let size = parseFloat(getComputedStyle(text).fontSize);
+      // Recheck the actual result because TV fonts can round glyph widths.
+      while (size > 1 && text.scrollWidth > available) {
+        size = Math.max(1, Math.floor(size * available / text.scrollWidth));
+        text.style.fontSize = `${size}px`;
+      }
+    }
+  }
 
   function scale() {
     const width = document.documentElement.clientWidth || innerWidth;
@@ -161,16 +188,7 @@
     const y = Math.max(0, (height - 1080 * ratio) / 2);
     root.style.transform = `translate(${x}px,${y}px) scale(${ratio})`;
 
-    // Use unscaled box widths to fit wider fallback fonts on TVs.
-    for (const title of buildYourOwnTitles) {
-      title.style.fontSize = '';
-      const available = title.clientWidth;
-      const needed = title.scrollWidth;
-      if (available > 0 && needed > available) {
-        const fontSize = parseFloat(getComputedStyle(title).fontSize);
-        title.style.fontSize = `${Math.floor(fontSize * (available - 2) / needed)}px`;
-      }
-    }
+    fitMenuText();
   }
 
   const fullscreenButton = document.getElementById('fullscreen-toggle');
@@ -211,4 +229,5 @@
   document.addEventListener('webkitfullscreenchange', updateFullscreen);
   addEventListener('resize', scale);
   updateFullscreen();
+  document.fonts?.ready.then(scale);
 })();

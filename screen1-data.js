@@ -6,19 +6,19 @@ window.LAKESIDE_MENU = {
     title: 'Strawberry cups, ice cream & drinks',
     cups: [
       {
-        name: 'Belgian Chocolate Strawberry Cup', price: '$11',
+        name: 'Belgian Chocolate Strawberry Cup', nameBreakAfter: 2, price: '$11',
         note: 'Strawberries, Milk Chocolate',
         image: 'assets/chocolate-strawberry-cup-photo.png',
         styleLabel: { text: 'London Style!', image: 'assets/london-flag.svg' }
       },
       {
-        name: 'Dubai Chocolate Strawberry Cup', price: '$15',
-        note: 'Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
+        name: 'Dubai Chocolate Strawberry Cup', nameBreakAfter: 2, price: '$15',
+        note: 'Strawberries, Milk\u00a0Chocolate,\nPistachio\u00a0Cream, Kataifi,\nCrushed\u00a0Pistachios',
         image: 'assets/dubai-chocolate-strawberry-cup.png'
       },
       {
-        name: 'Bubble Waffle Fruit\u00a0Bowl', price: '$12',
-        note: 'Bubble Waffle Bites, Strawberries, Banana, Ice\u00a0Cream, Milk & White\u00a0Chocolate',
+        name: 'Bubble Waffle Fruit\u00a0Bowl', nameBreakAfter: 2, price: '$15',
+        note: 'Bubble Waffle Bites,\nStrawberries, Banana, Ice\u00a0Cream,\nMilk & White\u00a0Chocolate',
         image: 'assets/bubble-waffle-fruit-bowl.png'
       }
     ],
@@ -31,7 +31,7 @@ window.LAKESIDE_MENU = {
       items: [
         {
           name: 'Sahlab',
-          note: 'Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping',
+          note: 'Warm, Rich Mediterranean\nMilk Drink With Cinnamon,\nCoconut, Pistachio Topping',
           sticker: 'Perfect for Winter!',
           status: 'Coming Soon!!!',
           image: 'assets/sahlab.png',
