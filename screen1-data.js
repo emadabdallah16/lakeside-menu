@@ -6,13 +6,13 @@ window.LAKESIDE_MENU = {
     title: 'Strawberry cups, ice cream & drinks',
     cups: [
       {
-        name: 'Belgian Chocolate Strawberry Cup', price: '$9',
+        name: 'Belgian Chocolate Strawberry Cup', price: '$11',
         note: 'Strawberries, Milk Chocolate',
         image: 'assets/chocolate-strawberry-cup-photo.png',
         styleLabel: { text: 'London Style!', image: 'assets/london-flag.svg' }
       },
       {
-        name: 'Dubai Chocolate Strawberry Cup', price: '$13',
+        name: 'Dubai Chocolate Strawberry Cup', price: '$15',
         note: 'Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios',
         image: 'assets/pistachio-strawberry-cup-photo.png'
       }

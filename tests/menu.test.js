@@ -69,7 +69,7 @@ test('all entry points select the intended TV and its complete menu', () => {
 test('only confirmed prices appear; new prices can be added through menu data', () => {
   const first = render().stage.innerHTML;
   assert.equal((first.match(/\$6\.99/g) || []).length, 1, 'only the two-scoop serving uses $6.99');
-  for (const amount of ['$9', '$13']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
+  for (const amount of ['$11', '$15']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
   assert.equal((first.match(/class="item-price"/g) || []).length, 8, 'two cup prices and six drink prices');
   assert.ok(!first.includes('$4.99'), 'the Sahlab banner covers its price');
   assert.ok(first.includes('Lakeside Convenience'));
