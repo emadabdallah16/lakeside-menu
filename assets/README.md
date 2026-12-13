@@ -10,6 +10,10 @@ These photo assets are local RGBA PNGs with transparent backgrounds. They were e
 
 Use the PNG alpha channel and normal blending to preserve photographic colors. The decorative ovals and dots sit behind the photos as CSS backdrops. The photos sway gently by 1.2 degrees over ten seconds with staggered timing and stay still in reduced-motion mode. Review any future placement for fit and consistency with the Retro Parlour layout.
 
+### dubai-chocolate-strawberry-cup.png
+
+Screen 1 uses this transparent PNG reproduction of the supplied Dubai Chocolate Strawberry Cup cutout. The original edit removed the hand and background and enhanced detail in the strawberries, pistachios, and kataifi.
+
 ### pistachio-strawberry-cup-photo.png
 
 Source: first user-supplied photo, showing strawberries, chocolate, pistachio cream, and chopped pistachios in a clear cup on white. Original resolution: 736 × 862. Final edited resolution: **1152 × 1366**. The sharp protrusions along the top have been rounded at the user's request.
@@ -156,3 +160,5 @@ Prompt: Use case: product-mockup. Asset type: small cartoon placeholder illustra
 ### waffle-bowl.png
 
 Prompt: Use case: product-mockup. Asset type: small cartoon placeholder illustration for a dessert menu. Subject: an empty golden edible waffle bowl. Style: charming cartoony vintage parlour food illustration, fine navy outlines, rounded appetizing forms, ochre and natural dessert colors, subtle halftone shading. Entire object visible, centered with generous padding, three-quarter front view, square image. Uniform paper-yellow #E8E0C0 background. No text, logos, faces, people, hands or extra objects.
+
+**Bubble Waffle Fruit Bowl** — `bubble-waffle-fruit-bowl.png` is an AI-edited cutout of the supplied bowl photo, with the kitchen background removed and the lighting brightened. The higher-detail cutout removes the wooden utensil and reconstructs the small area behind it. The dark chocolate drizzle on the scoop was retouched to connect the broken lines.

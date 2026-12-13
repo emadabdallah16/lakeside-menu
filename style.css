@@ -100,7 +100,7 @@ html, body {
   display: grid; grid-template-rows: 266px minmax(0, 1fr);
   min-width: 0; min-height: 0; gap: 28px;
 }
-.cups-section { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.cups-section { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .cup-row {
   display: grid; grid-template-columns: 302px minmax(0, 1fr); gap: 44px;
   align-items: center; padding: 8px; border-bottom: 2px dashed var(--rule);
@@ -109,7 +109,8 @@ html, body {
 .cup-copy { min-width: 0; }
 .cup-copy .item-description { margin-top: 10px; }
 .cup-style-label {
-  position: absolute; top: -29px; left: 256px;
+  position: absolute; top: -20px; left: 181px;
+  transform: scale(.88); transform-origin: top left;
   display: flex; align-items: flex-start; gap: 8px;
 }
 .cup-flag { display: block; width: 100px; height: auto; }
@@ -117,12 +118,13 @@ html, body {
   margin-top: 8px; padding: 6px 12px;
   white-space: nowrap; transform: rotate(4deg);
 }
-.cup-photo-space { height: 354px; }
-.cup-photo-space::before, .cup-photo-space::after { width: 282px; height: 322px; }
+.cup-photo-space { height: 224px; }
+.cup-photo-space::before, .cup-photo-space::after { width: 204px; height: 208px; }
 .cup-row:nth-child(2) .photo-backdrop::before { background: var(--seafoam); opacity: .35; }
 /* Compensate for the transparent headroom in the Belgian cup cutout. */
 .cup-row:first-child .cup-photo { --photo-scale: 1.2; transform-origin: center bottom; animation-delay: -1s; }
 .cup-row:nth-child(2) .cup-photo { animation-delay: -4s; }
+.cup-row:nth-child(3) .cup-photo { --photo-scale: .83; transform-origin: center; }
 .drinks-section { min-width: 0; min-height: 0; }
 .drinks-menu {
   width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse;

@@ -69,8 +69,8 @@ test('all entry points select the intended TV and its complete menu', () => {
 test('only confirmed prices appear; new prices can be added through menu data', () => {
   const first = render().stage.innerHTML;
   assert.equal((first.match(/\$6\.99/g) || []).length, 1, 'only the two-scoop serving uses $6.99');
-  for (const amount of ['$11', '$15']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
-  assert.equal((first.match(/class="item-price"/g) || []).length, 8, 'two cup prices and six drink prices');
+  for (const amount of ['$11', '$15', '$12']) assert.ok(first.includes(`<span class="item-price">${amount}</span>`));
+  assert.equal((first.match(/class="item-price"/g) || []).length, 9, 'two cup prices, one bowl price, and six drink prices');
   assert.ok(!first.includes('$4.99'), 'the Sahlab banner covers its price');
   assert.ok(first.includes('Lakeside Convenience'));
   assert.ok(!first.includes('brandsub'));
@@ -90,7 +90,7 @@ test('only confirmed prices appear; new prices can be added through menu data', 
   } }).stage.innerHTML;
   assert.ok(confirmed.includes('<td class="drink-price"></td><td class="drink-price"></td>'));
   assert.ok(confirmed.includes('<td class="drink-price"><span class="item-price">$5.75</span></td>'));
-  assert.equal((confirmed.match(/class="item-price"/g) || []).length, 6);
+  assert.equal((confirmed.match(/class="item-price"/g) || []).length, 7);
 });
 
 test('menu text and image attributes are escaped', () => {
@@ -119,11 +119,14 @@ test('screen 1 lists both cups beside scoops and the drink sizes and prices', ()
   const html = render().stage.innerHTML;
   const sections = Array.from(html.matchAll(/<section class="([^"]+)"/g), ([, name]) => name);
   assert.deepEqual(sections, ['cups-section', 'scoops-section', 'drinks-section']);
-  assert.equal((html.match(/<img /g) || []).length, 4, 'two cups, the flag, and the Sahlab photo');
+  assert.equal((html.match(/<img /g) || []).length, 5, 'two cups, the bowl, the flag, and the Sahlab photo');
   assert.ok(html.includes('<p class="item-description">Strawberries, Milk Chocolate</p>'));
   assert.ok(html.includes('<p class="item-description">Strawberries, Milk\u00a0Chocolate, Pistachio\u00a0Cream, Kataifi, Crushed\u00a0Pistachios</p>'));
   const cupRows = Array.from(html.matchAll(/<article class="cup-row"[\s\S]*?<\/article>/g), ([row]) => row);
   assert.ok(cupRows[0].includes('<span class="menu-sticker cup-style-banner">London Style!</span>'));
+  assert.ok(cupRows[2].includes('Bubble Waffle Fruit\u00a0Bowl'));
+  assert.ok(cupRows[2].includes('Ice\u00a0Cream'));
+  assert.ok(cupRows[2].includes('<span class="item-price">$12</span>'));
   assert.ok(!cupRows[1].includes('London Style'));
   assert.ok(html.includes('Warm, Rich Mediterranean Milk Drink With Cinnamon, Coconut, Pistachio Topping'));
   assert.ok(html.includes('Perfect for Winter!'));
@@ -193,7 +196,7 @@ test('scoops include all confirmed serving sizes, add-ons, and the requested cap
     ([, label, amount]) => [label, amount]);
   assert.deepEqual(addons, [['Waffle cone', '+$1.5'], ['Toppings (up to 3)', '+$1.5']]);
   assert.ok(html.includes('Best-Priced Scoops in Sylvan Lake!'));
-  assert.equal((html.match(/class="cup-row"/g) || []).length, 2);
+  assert.equal((html.match(/class="cup-row"/g) || []).length, 3);
   assert.ok(!render({path:'/screen2.html'}).stage.innerHTML.includes('scoops-section'));
 });
 
@@ -209,12 +212,23 @@ test('the 1080p canvas fits HD, 4K, and other aspect ratios and responds to resi
   assert.equal(smaller.stage.style.transform, 'translate(0px,0px) scale(1)');
 });
 
-test('hourly menu refresh is retained', () => {
-  const result = render();
-  assert.equal(result.timers.length, 1);
-  assert.equal(result.timers[0].delay, 3600000);
-  result.timers[0].callback();
-  assert.equal(result.reloads, 1);
+test('both TV pages stay fullscreen with no automatic menu refresh', () => {
+  for (const screen of ['screen1', 'screen2']) {
+    const result = render({ path: `/${screen}.html`, editDocument: document => {
+      document.documentElement.requestFullscreen = () => {};
+    } });
+    const { document } = result.context;
+    document.fullscreenElement = document.documentElement;
+    result.events.fullscreenchange();
+
+    const previousMarkup = result.stage.innerHTML;
+    assert.equal(result.timers.length, 0);
+    for (const { callback } of result.timeouts.values()) callback();
+    assert.equal(result.stage.innerHTML, previousMarkup);
+    assert.equal(result.reloads, 0);
+    assert.equal(document.fullscreenElement, document.documentElement);
+    assert.equal(result.fullscreenButton.hidden, true);
+  }
 });
 
 test('both TVs use the actual viewport and refit after fullscreen changes', async () => {
