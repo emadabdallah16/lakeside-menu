@@ -228,6 +228,21 @@
   document.addEventListener('fullscreenchange', updateFullscreen);
   document.addEventListener('webkitfullscreenchange', updateFullscreen);
   addEventListener('resize', scale);
+  // A failed or empty stylesheet leaves photos at their natural size.
+  // Retry once with a fresh URL and measure the text after styles apply.
+  if (getComputedStyle(root).display !== 'grid') {
+    const stylesheet = document.querySelector('link[rel="stylesheet"]');
+    root.style.visibility = 'hidden';
+    function finishRetry() {
+      if (getComputedStyle(root).display !== 'grid') {
+        root.textContent = 'Menu styles could not load. Please refresh the page.';
+      }
+      root.style.visibility = '';
+      scale();
+    }
+    stylesheet.onload = stylesheet.onerror = finishRetry;
+    stylesheet.href = 'style.css?retry=' + Date.now();
+  }
   updateFullscreen();
   document.fonts?.ready.then(scale);
 })();
