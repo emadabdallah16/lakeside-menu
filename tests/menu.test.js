@@ -9,7 +9,7 @@ const app = readFileSync(join(directory, 'app.js'), 'utf8');
 
 
 function render({ path = '/index.html', search = '', width = 1920, height = 1080, edit, editDocument, getComputedStyle = () => ({ display: 'grid' }) } = {}) {
-  const stage = { style: {}, querySelectorAll: () => [] };
+  const stage = { style: {}, addEventListener() {}, querySelectorAll: () => [] };
   const events = {};
   const timers = [];
   const timeouts = new Map();
@@ -317,13 +317,18 @@ test('all product photos are local and entry points load local scripts and style
       assert.ok(existsSync(join(directory, photo)), `Missing ${photo}`);
       assert.ok(readFileSync(join(directory, photo)).length > 0);
       assert.ok(stage.innerHTML.includes(`src="${photo}" alt=""`));
+      if (photo.endsWith('.png')) {
+        const webp = photo.replace(/\.png$/, '.webp');
+        assert.ok(stage.innerHTML.includes(`srcset="${webp}"`));
+        assert.equal(readFileSync(join(directory, webp)).toString('ascii', 8, 12), 'WEBP');
+      }
     }
   }
   for (const file of ['screen1.html', 'screen2.html']) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.match(html, /href="style\.css\?v=[a-f0-9]+"/);
     assert.ok(html.includes(file.replace('.html', '-data.js')));
-    assert.ok(html.includes('src="app.js"'));
+    assert.match(html, /src="app\.js\?v=[a-f0-9]+"/);
   }
 });
 

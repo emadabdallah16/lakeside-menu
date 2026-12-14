@@ -26,6 +26,11 @@ TV 1 shows the Belgian and Dubai strawberry cups above the Bubble Waffle Fruit B
 TV 2 has Waffle Sticks on the left and Ice Cream Bubble Waffle on the right. Each category lists three recipes followed by its Build-Your-Own item. Edit each category's `options` and `image` under `screen2.waffles`. Belgian and Biscoff waffle sticks are **$6**, Dubai Chocolate is **$7**, and Build-Your-Own Waffle Stick is **$7.50**. The three named bubble waffles are **$9** each and Build-Your-Own Bubble Waffle is **$10**. Edit `screen2.customization` to update the shared sauce and topping lists below both columns.
 
 ## Display
+Each screen retries missing scripts and styles once without reloading the page.
+Photos load as smaller WebP files with the original PNGs as fallbacks.
+Keep both copies together when [replacing a product photo](assets/README.md#edited-photo-cutouts).
+If a refresh prompt appears, check the connection and manually reload the screen.
+
 For each 49-inch TV, set the display or HDMI output to **1920 × 1080, landscape**, set browser zoom to **100%**, and open the corresponding screen URL. Select **Enter fullscreen** with a mouse, keyboard, or TV remote. The setup button hides after four seconds and reappears when you move the pointer, tap the page, or focus it with Tab. It stays hidden during fullscreen; press Escape to leave fullscreen.
 
 If the TV browser does not support the Fullscreen API, use its built-in fullscreen option, or F11 on a connected computer. A manual reload ends fullscreen entered through the page's button. For fullscreen across reloads and unattended startup, use the device's browser in kiosk mode with the appropriate screen URL. Test each TV's sleep settings in that mode.
