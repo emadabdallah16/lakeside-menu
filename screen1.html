@@ -5,12 +5,33 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#E8E0C0">
   <title>Lakeside • Cups, scoops &amp; drinks</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6ddb918">
 </head>
 <body>
-  <div id="stage"></div>
+  <div id="stage">Loading menu…</div>
   <button id="fullscreen-toggle" class="fullscreen-toggle" autofocus type="button" hidden>Enter fullscreen</button>
-  <script src="screen1-data.js"></script>
-  <script src="app.js"></script>
+  <script src="screen1-data.js?v=6ddb918"></script>
+  <script src="app.js?v=fdf939d"></script>
+  <script>
+    // Keep recovery in the page so it still runs if app.js itself is missing.
+    if (!document.querySelector('#stage main')) {
+      const stage = document.getElementById('stage');
+      const retry = document.createElement('script');
+      retry.src = 'app.js?retry=' + Date.now();
+      retry.onload = retry.onerror = () => {
+        if (!stage.querySelector('main')) {
+          stage.textContent = 'Menu could not load. Please refresh the page.';
+        }
+      };
+      if (window.LAKESIDE_MENU) {
+        document.head.appendChild(retry);
+      } else {
+        const data = document.createElement('script');
+        data.src = 'screen1-data.js?retry=' + Date.now();
+        data.onload = data.onerror = () => document.head.appendChild(retry);
+        document.head.appendChild(data);
+      }
+    }
+  </script>
 </body>
 </html>

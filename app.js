@@ -2,6 +2,8 @@
   'use strict';
 
   const menu = window.LAKESIDE_MENU;
+  // The entry page retries missing scripts in order.
+  if (!menu) return;
   const screen = menu.screen1 ? 'screen1' : 'screen2';
   const data = menu[screen];
   const root = document.getElementById('stage');
@@ -10,6 +12,11 @@
   })[character]);
   const price = (value, className) => value == null || value === ''
     ? '' : `<span class="${className}">${esc(value)}</span>`;
+
+  function photo(className, path) {
+    const webp = path.endsWith('.png') ? ` srcset="${esc(path.slice(0, -4))}.webp"` : '';
+    return `<img class="product-photo ${className}" src="${esc(path)}" alt=""${webp} decoding="async">`;
+  }
 
   root.className = screen;
   const header = `
@@ -45,7 +52,7 @@
         ${cups.map((item, index) => `
           <article class="cup-row" aria-labelledby="cup-${index}">
             <div class="cup-photo-space photo-backdrop">
-              <img class="product-photo cup-photo" src="${esc(item.image)}" alt="" decoding="async">
+              ${photo('cup-photo', item.image)}
               ${item.styleLabel ? `
                 <div class="cup-style-label">
                   <img class="cup-flag" src="${esc(item.styleLabel.image)}" alt="" decoding="async">
@@ -94,7 +101,7 @@
                       </div>
                       ${item.image ? `
                         <div class="drink-photo-space photo-backdrop">
-                          <img class="product-photo drink-photo" src="${esc(item.image)}" alt="" decoding="async">
+                          ${photo('drink-photo', item.image)}
                         </div>` : ''}
                     </div>
                   </th>
@@ -124,7 +131,7 @@
             <h2 id="waffle-${index}" class="section-title">${esc(category.name)}</h2>
             <div class="waffle-menu">
               <div class="waffle-photo-space photo-backdrop">
-                <img class="product-photo waffle-photo" src="${esc(category.image)}" alt="" decoding="async">
+                ${photo('waffle-photo', category.image)}
               </div>
               <ol class="waffle-options">
                 ${category.options.map(item => `
@@ -157,6 +164,19 @@
     </main>`;
   }
 
+  // Image errors don't bubble. Capture them before inserting the photos.
+  root.addEventListener('error', ({ target }) => {
+    if (target.tagName !== 'IMG') return;
+    if (target.dataset.retried) {
+      target.style.visibility = 'hidden';
+      return;
+    }
+    target.dataset.retried = 'true';
+    const original = new URL(target.src);
+    original.searchParams.set('retry', Date.now());
+    target.src = original.href;
+    target.removeAttribute('srcset');
+  }, true);
   root.innerHTML = header + (screen === 'screen1' ? renderCupsAndDrinks() : renderWaffleMenu());
   const fittedText = root.querySelectorAll(`
     .item-name, .item-description, .section-title,
@@ -228,6 +248,21 @@
   document.addEventListener('fullscreenchange', updateFullscreen);
   document.addEventListener('webkitfullscreenchange', updateFullscreen);
   addEventListener('resize', scale);
+  // A failed or empty stylesheet leaves photos at their natural size.
+  // Retry once with a fresh URL and measure the text after styles apply.
+  if (getComputedStyle(root).display !== 'grid') {
+    const stylesheet = document.querySelector('link[rel="stylesheet"]');
+    root.style.visibility = 'hidden';
+    function finishRetry() {
+      if (getComputedStyle(root).display !== 'grid') {
+        root.textContent = 'Menu styles could not load. Please refresh the page.';
+      }
+      root.style.visibility = '';
+      scale();
+    }
+    stylesheet.onload = stylesheet.onerror = finishRetry;
+    stylesheet.href = 'style.css?retry=' + Date.now();
+  }
   updateFullscreen();
   document.fonts?.ready.then(scale);
 })();

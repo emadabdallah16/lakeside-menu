@@ -83,3 +83,46 @@ for (const screen of [1, 2]) {
     }
   });
 }
+
+test('TVs recover under a Pages subpath after missing scripts, styles and artwork', async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
+  t.after(() => browser.close());
+  const base = 'http://127.0.0.1/lakeside-menu/';
+  for (const screen of [1, 2]) {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // Serve the real files in memory. Fail each initial asset request, then
+    // allow fresh URLs and the PNG fallbacks.
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      const file = url.pathname.slice('/lakeside-menu/'.length);
+      if (!url.href.startsWith(base) || !/^(assets\/)?[\w.-]+$/.test(file)) return route.abort();
+      if (!file.endsWith('.html') && !url.searchParams.has('retry')) return route.abort();
+      return route.fulfill({ path: resolve(__dirname, '..', file) });
+    });
+    const url = base + 'screen' + screen + '.html';
+    await page.goto(url);
+    assert.deepEqual(errors, []);
+    assert.equal(await page.locator('#stage.screen' + screen + ' main').count(), 1);
+    assert.equal(await page.locator('#stage').evaluate(el => getComputedStyle(el).display), 'grid');
+    const images = await page.evaluate(async () => {
+      await Promise.all(Array.from(document.images, image => image.decode()));
+      return Array.from(document.images, image => new URL(image.currentSrc).pathname);
+    });
+    assert.equal(images.length, screen === 1 ? 5 : 2);
+    assert.ok(images.every(path => /\.(png|svg)$/.test(path)));
+
+    // Permanent failure must stop after a single retry and give the operator a way forward.
+    let attempts = 0;
+    await page.route('**/app.js*', route => {
+      attempts++;
+      return route.abort();
+    });
+    await page.goto(url);
+    assert.equal(attempts, 2);
+    assert.match(await page.innerText('#stage'), /refresh/);
+    await page.close();
+  }
+});

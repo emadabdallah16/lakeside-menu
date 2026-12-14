@@ -6,6 +6,15 @@ The photo cutouts documented below are user-supplied images edited with the buil
 
 ## Edited photo cutouts
 
+The TVs request a smaller WebP copy of each of the six current product photos.
+Each copy keeps the original dimensions and transparency. The PNGs remain the
+print sources and TV fallbacks. When replacing a PNG, regenerate the WebP with
+the same basename so both formats show the new artwork.
+
+```sh
+ffmpeg -i photo.png -c:v libwebp -quality 90 -compression_level 6 photo.webp
+```
+
 These photo assets are local RGBA PNGs with transparent backgrounds. They were enhanced from the supplied photos using built-in imagegen background extraction and resolution enhancement. Fine detail and areas previously hidden by removed objects may be reconstructed by AI; these are edited images, not unmodified originals. No original image was overwritten. The filenames describe the supplied subjects rather than asserting a serving size.
 
 Use the PNG alpha channel and normal blending to preserve photographic colors. The decorative ovals and dots sit behind the photos as CSS backdrops. The photos sway gently by 1.2 degrees over ten seconds with staggered timing and stay still in reduced-motion mode. Review any future placement for fit and consistency with the Retro Parlour layout.
