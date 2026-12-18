@@ -1,0 +1,37 @@
+{
+  "name": "stocktake",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "build": "vite build",
+    "demo": "npm run build && node server/demo.js",
+    "check": "npm run build && playwright test",
+    "deploy": "npm run build && wrangler deploy",
+    "verify:cloud": "npm run build && wrangler deploy --dry-run --outdir .wrangler/bundle"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zxing-wasm": "^3.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "bwip-js": "^4.11.4",
+    "miniflare": "^4.20260114.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4",
+    "wrangler": "^4.59.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true
+}

@@ -1,0 +1,106 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Miniflare, Response } from 'miniflare'
+
+const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'))
+const staff = { Alex: 'test-only-pass-A', Sam: 'test-only-pass-B' }
+
+test('Canadian worker keeps one shared history across cold starts with writes opt-in', async (t) => {
+  const storage = await mkdtemp(join(tmpdir(), 'stocktake-'))
+  let mf
+  let quantity = 20
+  let writes = 0
+  const calls = []
+  const item = { id: 'ITEM1', name: 'Soda', price: 209, cost: 94, code: '012345678905' }
+  async function start(env = {}) {
+    await mf?.dispose()
+    mf = new Miniflare({
+      modules: true,
+      modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
+      scriptPath: config.main,
+      compatibilityDate: config.compatibility_date,
+      durableObjects: { STORE: { className: 'Store', useSQLite: true } },
+      durableObjectsPersist: storage,
+      bindings: {
+        ...config.vars,
+        CLOVER_MERCHANT_ID: 'TEST1',
+        CLOVER_TOKEN: 'fake-test-token',
+        STAFF_JSON: JSON.stringify(staff),
+        ...env,
+      },
+      outboundService: async (request) => {
+        const url = new URL(request.url)
+        calls.push([url.origin, request.headers.get('authorization')])
+        if (url.pathname === '/v3/merchants/TEST1/items') return Response.json({ elements: [item] })
+        if (url.pathname === '/v3/merchants/TEST1/items/ITEM1') return Response.json(item)
+        if (url.pathname === '/v3/merchants/TEST1/item_stocks/ITEM1') {
+          if (request.method === 'PUT') {
+            quantity = (await request.json()).quantity
+            writes++
+          }
+          return Response.json({ quantity })
+        }
+        return new Response(null, { status: 404 })
+      },
+    })
+    await mf.ready
+  }
+  t.after(async () => {
+    await mf?.dispose()
+    await rm(storage, { recursive: true, force: true })
+  })
+  async function send(path, cookie = '', body) {
+    const res = await mf.dispatchFetch('https://unit.test/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { cookie, 'X-Stocktake': '1', 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const text = await res.text()
+    assert.ok(!text.includes('fake-test-token'))
+    return {
+      status: res.status,
+      data: text.startsWith('{') ? JSON.parse(text) : text,
+      cookie: res.headers.get('set-cookie')?.split(';')[0],
+    }
+  }
+  await start()
+  assert.equal((await send('items')).status, 401)
+  assert.equal((await send('login', '', { user: 'Alex', password: 'wrong' })).status, 401)
+  const login = async (user) => send('login', '', { user, password: staff[user] })
+  const alex = await login('Alex')
+  assert.equal(alex.status, 200, JSON.stringify(alex.data))
+  assert.equal(alex.data.currency, 'CAD')
+  assert.equal(alex.data.readOnly, true)
+  const lookedUp = await send('lookup?code=012345678905', alex.cookie)
+  assert.equal(lookedUp.status, 200, JSON.stringify(lookedUp.data))
+  const edit = { counted: true, changes: { quantity: 35 }, version: lookedUp.data.item.version }
+  assert.equal((await send('items/ITEM1', alex.cookie, edit)).status, 403)
+  assert.equal(writes, 0)
+  await start({ CLOVER_WRITES: 'true' })
+  const sam = await login('Sam')
+  const saved = await send('items/ITEM1', sam.cookie, edit)
+  assert.equal(saved.status, 200, JSON.stringify(saved.data))
+  assert.equal(writes, 1)
+  assert.equal((await send('items/ITEM1', alex.cookie, edit)).status, 409)
+  const log = await send('activity', alex.cookie)
+  assert.equal(log.data.total, 1)
+  assert.equal(log.data.rows[0].user, 'Sam')
+  assert.equal(log.data.rows[0].quantity, 35)
+  await start()
+  assert.deepEqual((await send('activity', sam.cookie)).data, log.data)
+  assert.match((await send('export', sam.cookie)).data, /"Sam","ITEM1"/)
+  await send('logout', sam.cookie, {})
+  assert.equal((await send('activity', sam.cookie)).status, 401)
+  await start({ COUNT_ID: 'count-2' })
+  assert.equal((await send('activity', alex.cookie)).data.total, 0)
+  await start({ STAFF_JSON: JSON.stringify({ Sam: staff.Sam }) })
+  assert.equal((await send('activity', alex.cookie)).status, 401)
+  assert.ok(
+    calls.every(
+      ([host, token]) => host === 'https://api.clover.com' && token === 'Bearer fake-test-token',
+    ),
+  )
+})
