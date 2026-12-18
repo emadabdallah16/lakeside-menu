@@ -15,15 +15,14 @@ import { api, age, moneyText } from './api'
 export default function Editor({ item, session, finish, reload, settings }) {
   const [quantity, setQuantity] = useState(String(item.quantity ?? ''))
   const [cost, setCost] = useState(moneyText(item.cost))
-  const [price, setPrice] = useState(moneyText(item.price))
+  const initialPrice = item.needsPrice ? '' : moneyText(item.price)
+  const [price, setPrice] = useState(initialPrice)
   const [count, setCount] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const blocked = busy || error?.uncertain || error?.conflict || error?.current
   const dirty =
-    quantity !== String(item.quantity ?? '') ||
-    cost !== moneyText(item.cost) ||
-    price !== moneyText(item.price)
+    quantity !== String(item.quantity ?? '') || cost !== moneyText(item.cost) || price !== initialPrice
   const step = (n) =>
     setQuantity(
       String(Math.max(0, Math.round(((Number(quantity.replace(',', '.')) || 0) + n) * 1000) / 1000)),
@@ -41,9 +40,11 @@ export default function Editor({ item, session, finish, reload, settings }) {
         changes.quantity = Number(quantity.replace(',', '.'))
       }
       for (const [k, val] of Object.entries({ cost, price })) {
-        if (val === moneyText(item[k])) continue
+        if (val === (k === 'price' ? initialPrice : moneyText(item[k]))) continue
         if (!/^\d{1,6}([.,]\d{1,2})?$/.test(val))
           throw Error('Enter a ' + k + ' with up to two decimal places.')
+        if (k === 'price' && item.needsPrice && !Number(val.replace(',', '.')))
+          throw Error('Enter a sale price above zero.')
         changes[k] = Math.round(Number(val.replace(',', '.')) * 100)
       }
       if (!Object.keys(changes).length) throw Error('Enter a change or record a count.')
@@ -135,7 +136,8 @@ export default function Editor({ item, session, finish, reload, settings }) {
           <label>
             Sale price <small>{session.currency}</small>
             <input
-              disabled={item.priceType !== 'FIXED'}
+              disabled={item.priceType !== 'FIXED' && !item.needsPrice}
+              placeholder={item.needsPrice ? 'Unset' : undefined}
               inputMode="decimal"
               value={price}
               onFocus={select}
@@ -143,7 +145,12 @@ export default function Editor({ item, session, finish, reload, settings }) {
             />
           </label>
         </div>
-        {item.priceType !== 'FIXED' && <p>Manage {item.priceType.toLowerCase()} pricing in Clover.</p>}
+        {item.needsPrice && (
+          <p>Item created. The register will ask for a price until you save a fixed sale price.</p>
+        )}
+        {!item.needsPrice && item.priceType !== 'FIXED' && (
+          <p>Manage {item.priceType.toLowerCase()} pricing in Clover.</p>
+        )}
         <p>
           {session.readOnly
             ? 'Read only. Edits are disabled on this server.'

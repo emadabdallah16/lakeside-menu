@@ -80,6 +80,16 @@ Save and deploy the changes. Open the Worker’s HTTPS address and sign in. Ever
 
 Open the HTTPS address in **Safari**. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown and tap **Add**. Launch Stocktake from the new icon, sign in, tap **Open camera** and allow camera access. If access was previously denied, check Safari's camera permissions for the site. A plain HTTP address on your store network cannot open the iPhone camera.
 
+## Add a missing item
+
+If Clover finds no matching barcode or SKU, Stocktake shows **Item not found** with the scanned code and a blank name field. Check the code first, especially after manual entry. **Cancel** closes the popup without making any changes. Stocktake never sends barcodes to a product suggestion service.
+
+1. Type the item name and tap **Submit**. Stocktake checks for a duplicate again and creates the item in Clover with the scanned code as its product code and the store’s default taxes. Only staff with edits enabled can create items.
+2. The normal item editor opens. Enter the quantity, cost and sale price, then save. Clover requires pricing when the item is created, so it starts with variable pricing. The register prompts for the price until you save a positive fixed price. Check taxes, deposits and any required age restrictions in Clover before selling.
+3. Creating the item appears in **Activity** without recording a count. Closing the editor after submission leaves the item in inventory. Scan it again to finish. If a submission is interrupted, check Clover before trying again.
+
+[Missing item popup](screenshots/create-item.png)
+
 ## Edit the name, categories, taxes and fees
 
 Scan or open a product and tap **Name, categories, taxes & fees**. All staff with editing enabled can change these settings. Save any unfinished count or price edit before opening settings. A settings save goes to **Activity** and the CSV history without marking the product as counted.

@@ -11,8 +11,11 @@ function snapshot({ settings, ...item }) {
   return { ...item, categories: assigned(settings.categories), taxes: assigned(settings.taxes) }
 }
 
-export function ledger(db, scope, seed) {
+export function ledger(db, scope, seed, store = scope) {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS pending_prices(
+      store TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(store,id)
+    );
     CREATE TABLE IF NOT EXISTS events(
       seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, id TEXT NOT NULL,
       counted INTEGER NOT NULL, payload TEXT NOT NULL
@@ -20,6 +23,10 @@ export function ledger(db, scope, seed) {
     CREATE INDEX IF NOT EXISTS item_events ON events(scope,id,seq);
     CREATE INDEX IF NOT EXISTS session_events ON events(scope,counted,seq);
   `)
+  // Price setup belongs to the store even if staff start a new count.
+  const pending = db.prepare('SELECT 1 FROM pending_prices WHERE store=? AND id=?')
+  const mark = db.prepare('INSERT OR IGNORE INTO pending_prices(store,id) VALUES(?,?)')
+  const clear = db.prepare('DELETE FROM pending_prices WHERE store=? AND id=?')
   const insert = db.prepare('INSERT INTO events(scope,id,counted,payload) VALUES(?,?,?,?)')
   const last = db.prepare(
     'SELECT seq,payload FROM events WHERE scope=? AND id=? AND counted>=? ORDER BY seq DESC LIMIT 1',
@@ -40,6 +47,8 @@ export function ledger(db, scope, seed) {
       categories,
       taxes,
     })
+    if (!before) mark.run(store, item.id)
+    else if (before.needsPrice && item.priceType === 'FIXED') clear.run(store, item.id)
     insert.run(
       scope,
       item.id,
@@ -49,7 +58,8 @@ export function ledger(db, scope, seed) {
         time,
         counted,
         ...snapshot(item),
-        before: fields(snapshot(before)),
+        ...(!before && { created: true }),
+        before: before ? fields(snapshot(before)) : {},
       }),
     )
     if (isNew) countedTotal++
@@ -70,6 +80,7 @@ export function ledger(db, scope, seed) {
   const unpack = (row) => row && { seq: row.seq, ...JSON.parse(row.payload) }
   return {
     add,
+    needsPrice: (id) => !!pending.get(store, id),
     close: () => db.close(),
     last: (id, countsOnly = false) => unpack(last.get(scope, id, +countsOnly)),
     total: () => (countedTotal ??= total.get(scope).n),
@@ -103,6 +114,7 @@ export function csv(rows) {
     'Categories',
     'Old taxes and fees',
     'Taxes and fees',
+    'Created',
   ]
   const amount = (val) => (val == null ? '' : (val / 100).toFixed(2))
   return [
@@ -126,6 +138,7 @@ export function csv(rows) {
       r.categories,
       r.before.taxes,
       r.taxes,
+      r.created ? 'Yes' : 'No',
     ]),
   ]
     .map((row) => row.map(cell).join(','))

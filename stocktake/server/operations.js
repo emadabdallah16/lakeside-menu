@@ -1,9 +1,14 @@
-import { Problem } from './inventory.js'
-import { validateSettings, confirmedSettings } from './settings.js'
+import { Problem, variations } from './inventory.js'
+import { itemName, validateSettings, confirmedSettings } from './settings.js'
 import { csv } from './ledger.js'
 
 const fail = (message) => {
   throw new Problem(400, message)
+}
+function barcode(raw) {
+  const code = typeof raw === 'string' ? raw.trim() : ''
+  if (!/^[\p{L}\p{N} ._+/:#$-]{1,80}$/u.test(code)) fail('Enter a barcode or SKU.')
+  return code
 }
 const checkId = (id) => {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) fail('Invalid item ID.')
@@ -29,7 +34,11 @@ function verify(body, current) {
         fail('Enter a count with up to three decimal places.')
     } else {
       if (!Number.isSafeInteger(value)) fail('Amounts must be in cents.')
-      if (key === 'price' && current.priceType !== 'FIXED') fail('Manage variable prices in Clover.')
+      if (key === 'price' && current.priceType !== 'FIXED') {
+        if (!current.needsPrice) fail('Manage variable prices in Clover.')
+        if (!value) fail('Enter a sale price above zero.')
+        patch.priceType = 'FIXED'
+      }
     }
     if (value !== current[key]) patch[key] = value
   }
@@ -41,9 +50,11 @@ function verify(body, current) {
 // Both the Node process and the store's Durable Object use one coordinator per store.
 export function operations({ inventory, log, countId, readOnly }) {
   const locks = new Set()
+  const creating = new Set()
   // Include the latest local event even when someone confirms an unchanged count.
-  async function fresh(id, details = false) {
-    const item = await inventory.read(checkId(id), details)
+  async function fresh(id, details = false, verified) {
+    const item = verified ?? (await inventory.read(checkId(id), details))
+    if (item.priceType === 'VARIABLE' && log.needsPrice(id)) item.needsPrice = true
     const seq = log.last(id)?.seq ?? 0
     const last = log.last(id, true)
     let version = JSON.stringify([countId, seq, item])
@@ -60,10 +71,50 @@ export function operations({ inventory, log, countId, readOnly }) {
   }
   async function run({ method, path, query, body, user }) {
     if (method === 'GET' && path === '/lookup') {
-      const code = String(query.code ?? '').trim()
-      if (!/^[\p{L}\p{N} ._+/:#$-]{1,80}$/u.test(code)) fail('Enter a barcode or SKU.')
+      const code = barcode(query.code)
       const items = await inventory.lookup(code)
+      // Only a complete lookup with zero matches can offer creation. Upstream failures never qualify.
+      if (!items.length)
+        throw new Problem(404, 'This item does not exist in inventory.', { missingCode: code })
       return items.length === 1 ? { item: await fresh(items[0].id) } : { items }
+    }
+    if (method === 'POST' && path === '/items') {
+      if (readOnly) throw new Problem(403, 'This store is in read-only mode.')
+      if (!body || Object.keys(body).some((k) => !['code', 'name'].includes(k)))
+        fail('Invalid new item.')
+      const code = barcode(body.code)
+      const name = itemName(body.name)
+      const key = variations(code).sort()[0]
+      if (creating.has(key))
+        throw new Problem(409, 'Someone is creating this item. Check inventory again.', {
+          conflict: true,
+        })
+      creating.add(key)
+      try {
+        const matches = await inventory.lookup(code)
+        if (matches.length)
+          throw new Problem(409, 'This item already exists. Open the existing match instead.', {
+            conflict: true,
+          })
+        try {
+          const id = await inventory.create(code, name)
+          if (typeof id !== 'string') throw Error('Missing item ID')
+          const item = await inventory.read(checkId(id))
+          if (item.code !== code || item.name !== name || item.priceType !== 'VARIABLE')
+            throw Error('Unexpected item')
+          log.add(user, null, item, false)
+          return { item: await fresh(id, false, item) }
+        } catch (error) {
+          throw new Problem(
+            502,
+            'Could not confirm creation. Check Clover before trying again.' +
+              (error instanceof Problem ? ' ' + error.message : ''),
+            { uncertain: true },
+          )
+        }
+      } finally {
+        creating.delete(key)
+      }
     }
     if (method === 'GET' && path === '/items') {
       const offset = Number(query.offset ?? 0)
@@ -105,7 +156,7 @@ export function operations({ inventory, log, countId, readOnly }) {
             after = await inventory.read(id, details)
             const confirmed = details
               ? confirmedSettings(changes, after, before)
-              : Object.entries(body.changes).every(([k, v]) => after[k] === v)
+              : Object.entries({ ...body.changes, ...changes }).every(([k, v]) => after[k] === v)
             if (!confirmed) throw Error('Readback mismatch')
           } catch (error) {
             throw new Problem(

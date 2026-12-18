@@ -13,6 +13,7 @@ test('Canadian worker keeps one shared history across cold starts with writes op
   let mf
   let quantity = 20
   let writes = 0
+  let created
   const calls = []
   const item = { id: 'ITEM1', name: 'Soda', price: 209, cost: 94, code: '012345678905' }
   async function start(env = {}) {
@@ -34,7 +35,21 @@ test('Canadian worker keeps one shared history across cold starts with writes op
       outboundService: async (request) => {
         const url = new URL(request.url)
         calls.push([url.origin, request.headers.get('authorization')])
-        if (url.pathname === '/v3/merchants/TEST1/items') return Response.json({ elements: [item] })
+        if (url.pathname === '/v3/merchants/TEST1/items') {
+          if (request.method === 'POST') {
+            created = { id: 'NEW', ...(await request.json()) }
+            return Response.json(created)
+          }
+          const filter = url.searchParams.get('filter')
+          const elements = [item, created].filter(
+            (row) => row && (!filter || filter === 'itemCode=' + row.code),
+          )
+          return Response.json({ elements })
+        }
+        if (url.pathname === '/v3/merchants/TEST1/items/NEW' && created) {
+          if (request.method === 'POST') Object.assign(created, await request.json())
+          return Response.json(created)
+        }
         if (url.pathname === '/v3/merchants/TEST1/items/ITEM1') {
           if (request.method === 'POST') Object.assign(item, await request.json())
           return Response.json({ ...item, defaultTaxRates: true, categories: { elements: [] } })
@@ -84,6 +99,10 @@ test('Canadian worker keeps one shared history across cold starts with writes op
   assert.equal(lookedUp.status, 200, JSON.stringify(lookedUp.data))
   const edit = { counted: true, changes: { quantity: 35 }, version: lookedUp.data.item.version }
   assert.equal((await send('items/ITEM1', alex.cookie, edit)).status, 403)
+  const newItem = { code: '0000123456789', name: 'Mint Tea' }
+  assert.equal((await send('items', alex.cookie, newItem)).status, 403)
+  assert.equal((await send('items', '', newItem)).status, 401)
+  assert.equal(created, undefined)
   assert.equal(writes, 0)
   await start({ CLOVER_WRITES: 'true' })
   const sam = await login('Sam')
@@ -109,6 +128,33 @@ test('Canadian worker keeps one shared history across cold starts with writes op
   await start()
   assert.deepEqual((await send('activity', sam.cookie)).data, log.data)
   assert.match((await send('export', sam.cookie)).data, /"Sam","ITEM1"/)
+  await start({ CLOVER_WRITES: 'true' })
+  const miss = await send('lookup?code=' + newItem.code, alex.cookie)
+  assert.equal(miss.data.missingCode, newItem.code)
+  const result = await send('items', alex.cookie, newItem)
+  assert.equal(result.status, 200, JSON.stringify(result.data))
+  assert.deepEqual(created, {
+    id: 'NEW',
+    ...newItem,
+    price: 0,
+    priceType: 'VARIABLE',
+    defaultTaxRates: true,
+  })
+  assert.equal(result.data.item.needsPrice, true)
+  assert.equal((await send('items', sam.cookie, newItem)).status, 409)
+  assert.equal((await send('activity', sam.cookie)).data.total, 1)
+  await start({ CLOVER_WRITES: 'true', COUNT_ID: 'count-2' })
+  const next = await send('items/NEW', sam.cookie)
+  assert.equal(next.data.needsPrice, true)
+  const fixed = await send('items/NEW', sam.cookie, {
+    version: next.data.version,
+    counted: false,
+    changes: { price: 225 },
+  })
+  assert.equal(fixed.status, 200, JSON.stringify(fixed.data))
+  assert.equal(created.price, 225)
+  assert.equal(created.priceType, 'FIXED')
+  assert.equal((await send('items/NEW', alex.cookie)).data.needsPrice, undefined)
   await send('logout', sam.cookie, {})
   assert.equal((await send('activity', sam.cookie)).status, 401)
   await start({ COUNT_ID: 'count-2' })

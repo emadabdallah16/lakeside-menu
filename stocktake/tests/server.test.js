@@ -419,3 +419,96 @@ test('custom tax assignments omitted by the item expansion are verified from fil
   assert.equal(groups.taxes.useDefaults, false)
   assert.equal(groups.taxes.options[0].name, 'GST')
 })
+
+test('a confirmed miss offers creation, while upstream errors and invalid inputs never create', async (t) => {
+  const { inventory, calls } = fakeClover()
+  const send = await fixture(t, inventory)
+  const miss = await send('lookup?code=0000')
+  assert.equal(miss.status, 404)
+  assert.equal(miss.data.missingCode, '0000')
+  for (const payload of [
+    { code: '', name: 'Tea' },
+    { code: 7, name: 'Tea' },
+    { code: 'a=b', name: 'Tea' },
+    { code: '123', name: ' ' },
+    { code: '123', name: 'a\nb' },
+    { code: '123', name: 'x'.repeat(256) },
+    { code: '123', name: 'Tea', price: 0 },
+  ])
+    assert.equal((await send('items', payload)).status, 400)
+  for (const code of ['SODA', '0012345678905', '012345678905'])
+    assert.equal((await send('items', { code, name: 'Another soda' })).status, 409)
+  assert.equal(calls.filter(([method]) => method === 'POST').length, 0)
+  const readOnly = await fixture(t, demo(), null, true)
+  assert.equal((await readOnly('items', { name: 'Water', code: '012' })).status, 403)
+  const blocked = await fixture(
+    t,
+    clover(auth, async (url, { method }) => {
+      assert.equal(method, 'GET')
+      return new Response(null, { status: 404 })
+    }),
+  )
+  assert.equal((await blocked('lookup?code=100')).data.missingCode, undefined)
+  assert.equal((await blocked('items', { name: 'Test', code: '100' })).status, 404)
+})
+
+test('concurrent UPC and EAN submissions create one item and immediately return a usable version', async (t) => {
+  const inv = demo()
+  const create = inv.create
+  let writes = 0
+  inv.create = async (...args) => {
+    writes++
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    return create(...args)
+  }
+  const send = await fixture(t, inv)
+  const code = '123456789012'
+  const results = await Promise.all(
+    [code, '0' + code].map((code) => send('items', { code, name: '  Tea  ' })),
+  )
+  assert.equal(writes, 1)
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409])
+  const item = results.find((r) => r.status === 200).data.item
+  assert.equal(item.name, 'Tea')
+  assert.equal(item.needsPrice, true)
+  assert.equal((await send('lookup?code=' + code)).data.item.version, item.version)
+  assert.equal((await send('items', { code, name: 'Same' })).status, 409)
+  const { rows, total } = (await send('activity')).data
+  assert.equal(total, 0)
+  assert.equal(rows[0].created, true)
+  assert.equal(rows[0].user, 'Alex')
+  assert.equal(rows.length, 1)
+  const edit = { counted: true, changes: { quantity: 3, price: 250, cost: 85 }, version: item.version }
+  assert.equal((await send('items/' + item.id, edit)).status, 200)
+  const updated = (await send('lookup?code=' + code)).data.item
+  assert.equal(updated.quantity, 3)
+  assert.equal(updated.price, 250)
+  assert.equal(updated.priceType, 'FIXED')
+  assert.equal(updated.needsPrice, undefined)
+  assert.equal((await send('activity')).data.total, 1)
+})
+
+test('unconfirmed creation is never retried and pre-existing variable pricing stays protected', async (t) => {
+  let writes = 0
+  const inv = clover(auth, async (url, { method }) => {
+    if (method === 'POST') {
+      writes++
+      return Response.json({})
+    }
+    return Response.json({ elements: [] })
+  })
+  const send = await fixture(t, inv)
+  const result = await send('items', { code: '124', name: 'Tea' })
+  assert.equal(result.status, 502)
+  assert.equal(result.data.uncertain, true)
+  assert.equal(writes, 1)
+  assert.equal((await send('activity')).data.rows.length, 0)
+  const store = demo()
+  const id = await store.create('100', 'Existing variable')
+  const other = await fixture(t, store)
+  const { version } = (await other('items/' + id)).data
+  assert.equal(
+    (await other('items/' + id, { version, counted: false, changes: { price: 123 } })).status,
+    400,
+  )
+})

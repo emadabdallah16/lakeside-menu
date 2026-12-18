@@ -32,7 +32,7 @@ export function clover({ region, merchant, token }, request = fetch) {
     throw Error('Set a Clover region, merchant ID and server API token.')
   }
   const url = hosts[region] + '/v3/merchants/' + merchant
-  async function call(path, body, method = body ? 'POST' : 'GET') {
+  async function call(path, body, method = body ? 'POST' : 'GET', readResponse = !body) {
     try {
       const res = await request(url + path, {
         method,
@@ -47,13 +47,13 @@ export function clover({ region, merchant, token }, request = fetch) {
         redirect: 'manual',
       })
       // Release response streams before the next Clover request on Workers.
-      if (body || !res.ok) await res.body?.cancel()
+      if (!readResponse || !res.ok) await res.body?.cancel()
       if (res.status === 404) throw missing()
       if ([401, 403].includes(res.status))
         throw new Problem(502, 'Check the server’s Clover token and inventory permissions.')
       if (res.status === 429) throw new Problem(503, 'Clover is busy. Wait a moment and try again.')
       if (!res.ok) throw new Problem(502, 'Clover rejected the request (HTTP ' + res.status + ').')
-      if (!body) return await res.json()
+      if (readResponse) return await res.json()
     } catch (error) {
       if (error instanceof Problem) throw error
       throw new Problem(502, 'Could not reach Clover. Check the connection.')
@@ -98,10 +98,20 @@ export function clover({ region, merchant, token }, request = fetch) {
       }
       if (matches.size) return [...matches.values()]
     }
-    throw missing()
+    return []
   }
   return {
     read,
+    async create(code, name) {
+      // Clover requires a price. Variable pricing prompts the cashier until staff set a fixed price.
+      const item = await call(
+        '/items',
+        { code, name, price: 0, priceType: 'VARIABLE', defaultTaxRates: true },
+        'POST',
+        true,
+      )
+      return item.id
+    },
     writeSettings: settings.write,
     lookup,
     browse: (name, offset) => list(name ? 'name LIKE %' + name + '%' : '', offset),
@@ -145,9 +155,22 @@ export function demo() {
   const items = structuredClone(examples)
   const settings = demoSettings()
   return {
+    async create(code, name) {
+      const id = crypto.randomUUID()
+      items.push({
+        id,
+        code,
+        name,
+        price: 0,
+        priceType: 'VARIABLE',
+        cost: null,
+        quantity: null,
+        sku: '',
+      })
+      return id
+    },
     async lookup(code) {
       const found = items.filter((i) => variations(code).includes(i.code) || i.sku === code)
-      if (!found.length) throw missing()
       return found
     },
     async browse(name, offset) {
