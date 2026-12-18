@@ -198,3 +198,224 @@ test('read-only mode blocks all inventory writes on the server', async (t) => {
   assert.equal(calls.filter(([m]) => m !== 'GET').length, 0)
   assert.equal((await send('activity')).data.total, 0)
 })
+
+// Mimic both legacy expanded arrays and the usual nested { elements } responses.
+function catalog() {
+  const calls = []
+  const state = {
+    name: 'Cola',
+    categories: ['DRINK', 'FRONT'],
+    useDefaults: true,
+    taxes: [],
+    gst: 500000,
+    denyRates: false,
+    ignoreRemoval: false,
+  }
+  const inventory = clover(auth, async (raw, { method, body }) => {
+    const url = new URL(raw)
+    const path = url.pathname.split('/TEST1/')[1]
+    const payload = body && JSON.parse(body)
+    if (method === 'POST') calls.push({ path, remove: url.searchParams.get('delete'), payload })
+    if (path === 'items/A1') {
+      if (payload?.name) state.name = payload.name
+      if (payload?.defaultTaxRates !== undefined) state.useDefaults = payload.defaultTaxRates
+      const item = {
+        id: 'A1',
+        name: state.name,
+        price: 300,
+        cost: 125,
+        defaultTaxRates: state.useDefaults,
+      }
+      const expand = url.searchParams.get('expand') || ''
+      if (expand.includes('categories'))
+        item.categories = { elements: state.categories.map((id) => ({ id })) }
+      if (expand.includes('taxRates')) item.taxRates = state.taxes.map((id) => ({ id }))
+      return Response.json(item)
+    }
+    if (path === 'item_stocks/A1') return Response.json({ quantity: 42 })
+    if (path === 'categories')
+      return Response.json({
+        elements: [
+          { id: 'DRINK', name: 'Drinks' },
+          { id: 'FRONT', name: 'Front counter' },
+          { id: 'NEW', name: 'Soda' },
+          { id: 'OLD', name: 'Retired', deleted: true },
+        ],
+      })
+    if (path === 'tax_rates')
+      return state.denyRates
+        ? new Response(null, { status: 403 })
+        : Response.json({
+            elements: [
+              { id: 'GST', name: 'GST', rate: state.gst, isDefault: true },
+              { id: 'FEE', name: 'Deposit', taxAmount: 10 },
+              { id: 'OLD', name: 'Retired', deletedTime: 123 },
+            ],
+          })
+    if (['category_items', 'tax_rate_items'].includes(path)) {
+      const category = path === 'category_items'
+      const field = category ? 'categories' : 'taxes'
+      const current = new Set(state[field])
+      for (const row of payload.elements) {
+        assert.equal(row.item.id, 'A1')
+        const target = row[category ? 'category' : 'taxRate'].id
+        if (url.searchParams.get('delete') === 'true') {
+          if (!state.ignoreRemoval) current.delete(target)
+        } else current.add(target)
+      }
+      state[field] = [...current]
+      return new Response(null, { status: 204 })
+    }
+    return new Response(null, { status: 404 })
+  })
+  return { inventory, calls, state }
+}
+const details = 'items/A1/settings'
+test('renames, category deltas, custom percentages and flat fees are item-only and audited', async (t) => {
+  const { inventory, calls } = catalog()
+  const send = await fixture(t, inventory)
+  const first = (await send(details)).data
+  assert.deepEqual(first.settings.taxes.ids, ['GST'])
+  assert.equal(first.settings.taxes.options.length, 2)
+  assert.equal(first.settings.categories.options.length, 3)
+  const edit = await send(details, {
+    version: first.version,
+    changes: {
+      name: '  Lime Cola  ',
+      categoryIds: ['NEW', 'FRONT'],
+      taxes: { useDefaults: false, ids: ['GST', 'FEE'] },
+    },
+  })
+  assert.equal(edit.status, 200, JSON.stringify(edit.data))
+  assert.equal(edit.data.item.name, 'Lime Cola')
+  assert.deepEqual(edit.data.item.settings.taxes.ids, ['FEE', 'GST'])
+  assert.deepEqual(calls, [
+    { path: 'items/A1', remove: null, payload: { name: 'Lime Cola' } },
+    {
+      path: 'category_items',
+      remove: 'false',
+      payload: { elements: [{ item: { id: 'A1' }, category: { id: 'NEW' } }] },
+    },
+    {
+      path: 'category_items',
+      remove: 'true',
+      payload: { elements: [{ item: { id: 'A1' }, category: { id: 'DRINK' } }] },
+    },
+    { path: 'items/A1', remove: null, payload: { defaultTaxRates: false } },
+    {
+      path: 'tax_rate_items',
+      remove: 'false',
+      payload: {
+        elements: [
+          { item: { id: 'A1' }, taxRate: { id: 'FEE' } },
+          { item: { id: 'A1' }, taxRate: { id: 'GST' } },
+        ],
+      },
+    },
+  ])
+  const activity = (await send('activity')).data
+  assert.equal(activity.total, 0)
+  assert.equal(activity.rows[0].before.name, 'Cola')
+  assert.match(activity.rows[0].taxes, /Deposit/)
+  assert.equal(activity.rows[0].settings, undefined)
+  assert.match((await send('export')).data, /Lime Cola.*Front counter.*Deposit/)
+  assert.equal((await send('activity?recent=1')).data.rows.length, 0)
+})
+test('remove one fee, clear all taxes, and restore inherited taxes', async (t) => {
+  const { inventory, state, calls } = catalog()
+  state.useDefaults = false
+  state.taxes = ['GST', 'FEE']
+  const send = await fixture(t, inventory)
+  async function change(taxes) {
+    const { version } = (await send(details)).data
+    const result = await send(details, { version, changes: { taxes } })
+    assert.equal(result.status, 200, JSON.stringify(result.data))
+    return result.data.item.settings.taxes
+  }
+  assert.deepEqual((await change({ useDefaults: false, ids: ['GST'] })).ids, ['GST'])
+  assert.deepEqual(calls[0], {
+    path: 'tax_rate_items',
+    remove: 'true',
+    payload: { elements: [{ item: { id: 'A1' }, taxRate: { id: 'FEE' } }] },
+  })
+  assert.deepEqual((await change({ useDefaults: false, ids: [] })).ids, [])
+  const last = await change({ useDefaults: true, ids: [] })
+  assert.deepEqual(last.ids, ['GST'])
+  assert.equal(last.useDefaults, true)
+})
+test('rejects unknown, removed, duplicate and stale selections before writing', async (t) => {
+  const { inventory, state, calls } = catalog()
+  const send = await fixture(t, inventory)
+  const { version } = (await send(details)).data
+  for (const changes of [
+    { name: '  ' },
+    { name: 'A\nB' },
+    { categoryIds: ['OLD'] },
+    { categoryIds: ['NEW', 'NEW'] },
+    { price: 155 },
+    { taxes: { useDefaults: true, ids: ['FEE'] } },
+    { taxes: { useDefaults: false, ids: ['OLD'] } },
+    { taxes: { useDefaults: false, ids: ['BAD'] } },
+  ]) {
+    assert.equal((await send(details, { version, changes })).status, 400)
+  }
+  state.gst = 1000000
+  assert.equal((await send(details, { version, changes: { name: 'Taken' } })).status, 409)
+  assert.equal(calls.length, 0)
+})
+test('unavailable tax permissions block tax edits but allow renaming, and readback failures surface', async (t) => {
+  const { inventory, state, calls } = catalog()
+  state.denyRates = true
+  const send = await fixture(t, inventory)
+  const first = (await send(details)).data
+  assert.match(first.settings.taxes.error, /permissions/)
+  assert.equal(
+    (
+      await send(details, {
+        version: first.version,
+        changes: { taxes: { useDefaults: false, ids: [] } },
+      })
+    ).status,
+    400,
+  )
+  assert.equal(calls.length, 0)
+  assert.equal(
+    (await send(details, { version: first.version, changes: { name: 'Cola Zero' } })).status,
+    200,
+  )
+  state.ignoreRemoval = true
+  const { version } = (await send(details)).data
+  assert.equal((await send(details, { version, changes: { categoryIds: [] } })).data.uncertain, true)
+  assert.equal((await send('activity')).data.rows.length, 1)
+})
+test('settings share read-only restrictions, authentication and stale checks with stock edits', async (t) => {
+  const { inventory, calls } = catalog()
+  const locked = await fixture(t, inventory, null, true)
+  const { version } = (await locked(details)).data
+  assert.equal((await locked(details, { version, changes: { name: 'New' } })).status, 403)
+  const staff = await fixture(t, inventory, { Sam: 'a-test-password' })
+  assert.equal((await staff(details)).status, 401)
+  assert.equal((await staff(details, { version, changes: { name: 'New' } })).status, 401)
+  assert.equal(calls.length, 0)
+  const send = await fixture(t, inventory)
+  const initial = (await send('items/A1')).data
+  assert.equal((await send(details, { version, changes: { categoryIds: [] } })).status, 200)
+  assert.equal(
+    (await send('items/A1', { version: initial.version, counted: true, changes: { quantity: 50 } }))
+      .status,
+    409,
+  )
+})
+test('custom tax assignments omitted by the item expansion are verified from filtered rates', async (t) => {
+  const { cloverSettings } = await import('../server/settings.js')
+  const settings = cloverSettings(async (path) => {
+    const url = new URL(path, 'https://example.test')
+    if (url.pathname === '/categories') return { elements: [] }
+    if (url.searchParams.get('filter') === 'items.id=A1') return { elements: [] }
+    return { elements: [{ id: 'GST', name: 'GST', rate: 500000, isDefault: true }] }
+  })
+  const groups = await settings.read({ id: 'A1', defaultTaxRates: false, categories: [] })
+  assert.deepEqual(groups.taxes.ids, [])
+  assert.equal(groups.taxes.useDefaults, false)
+  assert.equal(groups.taxes.options[0].name, 'GST')
+})

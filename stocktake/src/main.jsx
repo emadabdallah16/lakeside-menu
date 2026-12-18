@@ -22,6 +22,7 @@ import {
 import Scanner from './Scanner'
 import Product from './Product'
 import Editor from './Editor'
+import ItemSettings from './ItemSettings'
 import { api, age, moneyText } from './api'
 import './style.css'
 
@@ -76,7 +77,7 @@ function Dialog({ onClose, title, children }) {
   }, [])
   function close(e) {
     e.preventDefault()
-    if (!ref.current.querySelector('.editor .primary[type="submit"]:disabled')) onClose()
+    if (!ref.current.querySelector('.editor[aria-busy="true"]')) onClose()
   }
   return (
     <dialog ref={ref} aria-label={title} onCancel={close}>
@@ -122,6 +123,13 @@ function Header({ tab, go, session, account }) {
 }
 function Changes({ r }) {
   const parts = []
+  if (r.before.name && r.before.name !== r.name) parts.push('Renamed from ' + r.before.name)
+  for (const field of ['categories', 'taxes']) {
+    if (r.before[field] && r[field] && r.before[field] !== r[field])
+      parts.push(
+        (field === 'categories' ? 'Categories ' : 'Taxes & fees ') + r.before[field] + ' → ' + r[field],
+      )
+  }
   if (r.counted) parts.push('Qty ' + (r.before.quantity ?? '—') + ' → ' + r.quantity)
   for (const field of ['cost', 'price'])
     if (r.before[field] !== r[field])
@@ -372,7 +380,15 @@ function Workspace({ session, logout }) {
       </main>
       {dialog && (
         <Dialog
-          title={account ? 'Store details' : dialog.items ? 'Choose a match' : 'Item details'}
+          title={
+            account
+              ? 'Store details'
+              : dialog.items
+                ? 'Choose a match'
+                : dialog.item?.settings
+                  ? 'Item settings'
+                  : 'Item details'
+          }
           onClose={close}
         >
           {account ? (
@@ -400,8 +416,17 @@ function Workspace({ session, logout }) {
             <div className="empty">
               <LoaderCircle className="loading" />
             </div>
+          ) : dialog.item?.settings ? (
+            <ItemSettings
+              item={dialog.item}
+              session={session}
+              finish={finish}
+              back={() => open(dialog.item.id)}
+              reload={() => load('items/' + dialog.item.id + '/settings')}
+            />
           ) : dialog.item ? (
             <Editor
+              settings={() => load('items/' + dialog.item.id + '/settings')}
               item={dialog.item}
               session={session}
               finish={finish}

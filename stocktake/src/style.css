@@ -891,3 +891,146 @@ fieldset:disabled .stepper {
     padding: 4px 6px;
   }
 }
+
+/* Item settings are separate from counts so editing a name never counts stock. */
+.settings-link {
+  display: flex;
+  width: 100%;
+  padding: 12px;
+  margin: -4px 0 16px;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 14px;
+  line-height: 1.25;
+  border-radius: 12px;
+  text-align: left;
+  min-height: 44px;
+}
+.settings-link svg:last-child {
+  margin-left: auto;
+}
+.preferences {
+  overflow-wrap: anywhere;
+}
+.preferences fieldset[hidden] {
+  display: none;
+}
+.item-name input {
+  margin: 7px 0 4px;
+  font-weight: 600;
+}
+.category-options,
+.tax-options {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 0 14px;
+  margin: 18px 0 24px;
+}
+.category-options summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 12px 0;
+}
+.category-options summary::-webkit-details-marker {
+  display: none;
+}
+.category-options[open] summary svg {
+  transform: rotate(180deg);
+}
+.category-options summary small {
+  display: block;
+  margin-top: 2px;
+}
+.category-options input[type='search'] {
+  height: 44px;
+  margin-bottom: 8px;
+}
+.option-list {
+  max-height: 200px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.option,
+.option span {
+  min-width: 0;
+}
+.option {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 0;
+  gap: 11px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 550;
+}
+.option input {
+  appearance: auto;
+  accent-color: var(--green);
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+}
+.option b {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.option + .option,
+.option-list .option:first-child {
+  border-top: 1px solid var(--line);
+}
+.default-option {
+  margin-top: 6px;
+  font-weight: 650;
+}
+.tax-options {
+  margin: 12px 0 4px;
+}
+.preferences h2 {
+  font-size: 19px;
+}
+.preferences small {
+  display: block;
+}
+.settings-actions {
+  margin-top: 14px;
+  gap: 4px;
+}
+.settings-actions .link {
+  min-height: 42px;
+}
+.review p {
+  margin: 5px 0 18px;
+}
+.review small {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--green);
+}
+dialog:has(.preferences) .modalhead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.tax-options input:disabled:checked {
+  opacity: 1;
+  appearance: none;
+  border: 4px solid var(--green);
+  border-radius: 4px;
+  background: var(--green);
+  box-shadow: inset 0 0 0 2px white;
+}
+.tax-options input:disabled:not(:checked) {
+  opacity: 1;
+}

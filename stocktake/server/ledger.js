@@ -1,5 +1,16 @@
 import { examples } from './inventory.js'
 
+function assigned(group) {
+  if (!group?.options) return undefined
+  const names = group.options.filter((o) => group.ids.includes(o.id)).map((o) => o.name)
+  return (group.useDefaults ? 'Store defaults • ' : '') + (names.join(', ') || 'None')
+}
+// Store selected labels only. Catalogs and prices on unrelated items can change later.
+function snapshot({ settings, ...item }) {
+  if (!settings) return item
+  return { ...item, categories: assigned(settings.categories), taxes: assigned(settings.taxes) }
+}
+
 export function ledger(db, scope, seed) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS events(
@@ -21,7 +32,14 @@ export function ledger(db, scope, seed) {
   let countedTotal
   function add(user, before, item, counted, time = Date.now()) {
     const isNew = counted && countedTotal !== undefined && !last.get(scope, item.id, 1)
-    const fields = ({ quantity, cost, price }) => ({ quantity, cost, price })
+    const fields = ({ quantity, cost, price, name, categories, taxes }) => ({
+      quantity,
+      cost,
+      price,
+      name,
+      categories,
+      taxes,
+    })
     insert.run(
       scope,
       item.id,
@@ -30,8 +48,8 @@ export function ledger(db, scope, seed) {
         user,
         time,
         counted,
-        ...item,
-        before: fields(before),
+        ...snapshot(item),
+        before: fields(snapshot(before)),
       }),
     )
     if (isNew) countedTotal++
@@ -80,6 +98,11 @@ export function csv(rows) {
     'Cost',
     'Old price',
     'Price',
+    'Old name',
+    'Old categories',
+    'Categories',
+    'Old taxes and fees',
+    'Taxes and fees',
   ]
   const amount = (val) => (val == null ? '' : (val / 100).toFixed(2))
   return [
@@ -98,6 +121,11 @@ export function csv(rows) {
       amount(r.cost),
       amount(r.before.price),
       amount(r.price),
+      r.before.name,
+      r.before.categories,
+      r.categories,
+      r.before.taxes,
+      r.taxes,
     ]),
   ]
     .map((row) => row.map(cell).join(','))

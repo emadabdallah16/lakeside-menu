@@ -80,6 +80,21 @@ Save and deploy the changes. Open the Worker’s HTTPS address and sign in. Ever
 
 Open the HTTPS address in **Safari**. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown and tap **Add**. Launch Stocktake from the new icon, sign in, tap **Open camera** and allow camera access. If access was previously denied, check Safari's camera permissions for the site. A plain HTTP address on your store network cannot open the iPhone camera.
 
+## Edit the name, categories, taxes and fees
+
+Scan or open a product and tap **Name, categories, taxes & fees**. All staff with editing enabled can change these settings. Save any unfinished count or price edit before opening settings. A settings save goes to **Activity** and the CSV history without marking the product as counted.
+
+- Change **Item name** to rename this product in Clover.
+- Open **Categories** and check or uncheck any of the store’s categories. For longer lists, search by name. Clearing the selection removes the product from its categories.
+- **Use store defaults** follows the default Clover rates. Turn it off to select individual percentage taxes and fixed item fees, such as bottle deposits. With defaults off, clearing all boxes applies no taxes or fees. Turn defaults back on to replace the custom selection.
+- For tax or fee edits, tap **Review changes** and compare the old and new selections before tapping **Save to Clover**. Verify the first edit at the register, including the checkout total.
+
+[Item settings](screenshots/settings.png) · [Review a tax change](screenshots/tax-review.png)
+
+Only assignments on the selected product change. Create and change store-wide categories and rates in Clover. Fees must be available as Clover item tax rates. Payment surcharges and order-level service charges are outside this editor. If a list cannot be verified, Stocktake disables changes for that list. Check the token’s access to the relevant Clover inventory and tax settings if a permission error appears.
+
+Clover processes names, categories and tax assignments in separate requests. A connection error can leave a partial edit. If the app cannot confirm a save, reload and verify each setting in Clover before retrying. The demo uses illustrative options.
+
 ## Count the store
 
 - Assign one person to each product, including any extra display or backstock. The saved number **replaces the total on hand**. For example, 8 cans on display plus 12 in storage means enter 20 once. Separate scans do not add together.

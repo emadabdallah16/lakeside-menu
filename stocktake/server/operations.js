@@ -1,4 +1,5 @@
 import { Problem } from './inventory.js'
+import { validateSettings, confirmedSettings } from './settings.js'
 import { csv } from './ledger.js'
 
 const fail = (message) => {
@@ -41,13 +42,19 @@ function verify(body, current) {
 export function operations({ inventory, log, countId, readOnly }) {
   const locks = new Set()
   // Include the latest local event even when someone confirms an unchanged count.
-  async function fresh(id) {
-    const item = await inventory.read(checkId(id))
+  async function fresh(id, details = false) {
+    const item = await inventory.read(checkId(id), details)
     const seq = log.last(id)?.seq ?? 0
     const last = log.last(id, true)
+    let version = JSON.stringify([countId, seq, item])
+    // Keep large catalogs out of the edit request while detecting changed rates and assignments.
+    if (details) {
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(version))
+      version = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
+    }
     return {
       ...item,
-      version: JSON.stringify([countId, seq, item]),
+      version,
       last: last && { time: last.time, user: last.user, quantity: last.quantity },
     }
   }
@@ -69,24 +76,37 @@ export function operations({ inventory, log, countId, readOnly }) {
         more: items.length > 50,
       }
     }
-    const match = /^\/items\/([^/]+)$/.exec(path)
-    if (match && method === 'GET') return fresh(match[1])
+    const match = /^\/items\/([^/]+)(\/settings)?$/.exec(path)
+    const details = Boolean(match?.[2])
+    if (match && method === 'GET') return fresh(match[1], details)
     if (match && method === 'POST') {
       if (readOnly) throw new Problem(403, 'This store is in read-only mode.')
       const id = checkId(match[1])
-      if (locks.has(id)) throw new Problem(409, 'Someone is saving this item. Reload before continuing.')
+      if (locks.has(id))
+        throw new Problem(409, 'Someone is saving this item. Reload before continuing.', {
+          conflict: true,
+        })
       locks.add(id)
       try {
-        const current = await fresh(id)
-        const changes = verify(body, current)
+        const current = await fresh(id, details)
+        if (details && body.version !== current.version)
+          throw new Problem(
+            409,
+            'The item or Clover options changed. Reload and review before saving.',
+            { conflict: true },
+          )
+        const changes = details ? validateSettings(body.changes, current) : verify(body, current)
         const { version, last, ...before } = current
         let after = before
         if (Object.keys(changes).length) {
           try {
-            await inventory.write(before, changes)
-            after = await inventory.read(id)
-            if (!Object.entries(body.changes).every(([k, v]) => after[k] === v))
-              throw Error('Readback mismatch')
+            if (details) await inventory.writeSettings(before, changes)
+            else await inventory.write(before, changes)
+            after = await inventory.read(id, details)
+            const confirmed = details
+              ? confirmedSettings(changes, after, before)
+              : Object.entries(body.changes).every(([k, v]) => after[k] === v)
+            if (!confirmed) throw Error('Readback mismatch')
           } catch (error) {
             throw new Problem(
               502,
@@ -97,7 +117,7 @@ export function operations({ inventory, log, countId, readOnly }) {
           }
         }
         try {
-          log.add(user, before, after, body.counted)
+          log.add(user, before, after, details ? false : body.counted)
         } catch {
           throw new Problem(500, 'Check Clover. The app could not record this save in Activity.', {
             uncertain: true,

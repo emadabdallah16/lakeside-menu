@@ -35,7 +35,13 @@ test('Canadian worker keeps one shared history across cold starts with writes op
         const url = new URL(request.url)
         calls.push([url.origin, request.headers.get('authorization')])
         if (url.pathname === '/v3/merchants/TEST1/items') return Response.json({ elements: [item] })
-        if (url.pathname === '/v3/merchants/TEST1/items/ITEM1') return Response.json(item)
+        if (url.pathname === '/v3/merchants/TEST1/items/ITEM1') {
+          if (request.method === 'POST') Object.assign(item, await request.json())
+          return Response.json({ ...item, defaultTaxRates: true, categories: { elements: [] } })
+        }
+        if (url.pathname === '/v3/merchants/TEST1/categories') return Response.json({ elements: [] })
+        if (url.pathname === '/v3/merchants/TEST1/tax_rates')
+          return Response.json({ elements: [{ id: 'GST', name: 'GST', isDefault: true, rate: 500000 }] })
         if (url.pathname === '/v3/merchants/TEST1/item_stocks/ITEM1') {
           if (request.method === 'PUT') {
             quantity = (await request.json()).quantity
@@ -85,7 +91,18 @@ test('Canadian worker keeps one shared history across cold starts with writes op
   assert.equal(saved.status, 200, JSON.stringify(saved.data))
   assert.equal(writes, 1)
   assert.equal((await send('items/ITEM1', alex.cookie, edit)).status, 409)
+  const settings = 'items/ITEM1/settings'
+  const options = await send(settings, alex.cookie)
+  assert.equal(options.status, 200)
+  assert.deepEqual(options.data.settings.taxes.ids, ['GST'])
+  const renamed = await send(settings, sam.cookie, {
+    version: options.data.version,
+    changes: { name: 'Soda 500 mL' },
+  })
+  assert.equal(renamed.status, 200, JSON.stringify(renamed.data))
   const log = await send('activity', alex.cookie)
+  assert.equal(log.data.rows[0].name, 'Soda 500 mL')
+  assert.equal(log.data.rows[0].counted, false)
   assert.equal(log.data.total, 1)
   assert.equal(log.data.rows[0].user, 'Sam')
   assert.equal(log.data.rows[0].quantity, 35)
