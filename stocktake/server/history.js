@@ -1,0 +1,104 @@
+import { DatabaseSync } from 'node:sqlite'
+import { examples } from './inventory.js'
+
+export function history(file, scope, seed) {
+  const db = new DatabaseSync(file)
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS events(
+      seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, id TEXT NOT NULL,
+      counted INTEGER NOT NULL, payload TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS item_events ON events(scope,id,seq);
+    CREATE INDEX IF NOT EXISTS session_events ON events(scope,counted,seq);
+  `)
+  const insert = db.prepare('INSERT INTO events(scope,id,counted,payload) VALUES(?,?,?,?)')
+  const last = db.prepare(
+    'SELECT seq,payload FROM events WHERE scope=? AND id=? AND counted>=? ORDER BY seq DESC LIMIT 1',
+  )
+  const total = db.prepare('SELECT count(distinct id) n FROM events WHERE scope=? AND counted=1')
+  const events = db.prepare(
+    'SELECT seq,payload FROM events WHERE scope=? AND counted>=? AND seq<? ORDER BY seq DESC LIMIT ?',
+  )
+  function add(user, before, item, counted, time = Date.now()) {
+    const fields = ({ quantity, cost, price }) => ({ quantity, cost, price })
+    insert.run(
+      scope,
+      item.id,
+      +counted,
+      JSON.stringify({
+        user,
+        time,
+        counted,
+        ...item,
+        before: fields(before),
+      }),
+    )
+  }
+  if (seed) {
+    const age = [2, 6, 11, 18, 24]
+    for (let i = 4; i >= 0; i--) {
+      const item = examples[i]
+      add(
+        ['Alex', 'Sam'][i % 2],
+        { ...item, quantity: item.quantity + [2, -1, 0, 1, -2][i] },
+        item,
+        true,
+        Date.now() - age[i] * 60000,
+      )
+    }
+  }
+  const unpack = (row) => row && { seq: row.seq, ...JSON.parse(row.payload) }
+  return {
+    add,
+    close: () => db.close(),
+    last: (id, countsOnly = false) => unpack(last.get(scope, id, +countsOnly)),
+    total: () => total.get(scope).n,
+    rows: (countsOnly = false, before = Number.MAX_SAFE_INTEGER, limit = 50) =>
+      events.all(scope, +countsOnly, before, limit).map(unpack),
+  }
+}
+
+function cell(val) {
+  const raw = String(val ?? '')
+  const safe = typeof val === 'string' && /^[\s]*[=+@-]/.test(raw) ? "'" + raw : raw
+  return '"' + safe.replaceAll('"', '""') + '"'
+}
+export function csv(rows) {
+  const header = [
+    'Time UTC',
+    'Staff',
+    'Item ID',
+    'Name',
+    'Barcode',
+    'SKU',
+    'Counted',
+    'Old quantity',
+    'Quantity',
+    'Old cost',
+    'Cost',
+    'Old price',
+    'Price',
+  ]
+  const amount = (val) => (val == null ? '' : (val / 100).toFixed(2))
+  return [
+    header,
+    ...rows.map((r) => [
+      new Date(r.time).toISOString(),
+      r.user,
+      r.id,
+      r.name,
+      r.code,
+      r.sku,
+      r.counted ? 'Yes' : 'No',
+      r.before.quantity,
+      r.quantity,
+      amount(r.before.cost),
+      amount(r.cost),
+      amount(r.before.price),
+      amount(r.price),
+    ]),
+  ]
+    .map((row) => row.map(cell).join(','))
+    .join('\r\n')
+}

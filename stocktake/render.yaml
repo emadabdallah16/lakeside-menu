@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: stocktake
+    runtime: node
+    rootDir: stocktake
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/session
+    disk:
+      name: history
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATA_DIR
+        value: /var/data
+      - key: STORE_NAME
+        sync: false
+      - key: CURRENCY
+        sync: false
+      - key: CLOVER_REGION
+        sync: false
+      - key: CLOVER_MERCHANT_ID
+        sync: false
+      - key: CLOVER_TOKEN
+        sync: false
+      - key: STAFF_JSON
+        sync: false
+      - key: COUNT_ID
+        sync: false
+      - key: CLOVER_WRITES
+        sync: false
