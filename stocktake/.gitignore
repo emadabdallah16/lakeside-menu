@@ -7,3 +7,6 @@ dist/
 test-results/
 playwright-report/
 *.zip
+
+.wrangler/
+.dev.vars*

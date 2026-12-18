@@ -4,13 +4,13 @@ import { history } from './history.js'
 import { clover } from './inventory.js'
 
 const {
-  CLOVER_REGION: region,
+  CLOVER_REGION: region = 'na',
   CLOVER_MERCHANT_ID: merchant,
   CLOVER_TOKEN: token,
   STORE_NAME: store,
   STAFF_JSON,
   COUNT_ID: countId,
-  CURRENCY: currency = 'USD',
+  CURRENCY: currency = 'CAD',
   PORT = 3000,
   DATA_DIR = 'data',
 } = process.env

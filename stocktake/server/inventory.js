@@ -48,7 +48,7 @@ export function clover({ region, merchant, token }, request = fetch) {
         },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(10000),
-        redirect: 'error',
+        redirect: 'manual',
       })
       if (res.status === 404) throw missing()
       if ([401, 403].includes(res.status))

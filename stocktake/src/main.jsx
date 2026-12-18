@@ -437,13 +437,13 @@ function App() {
     window.addEventListener('signed-out', reset)
     api('session')
       .then(setSession)
-      .catch(() => setFailed(true))
+      .catch((error) => setFailed(error.message))
     return () => window.removeEventListener('signed-out', reset)
   }, [])
   if (failed)
     return (
       <div className="empty">
-        Connection failed.{' '}
+        {failed}{' '}
         <button className="link" onClick={() => location.reload()}>
           Retry
         </button>
@@ -464,7 +464,7 @@ function App() {
           await api('logout', {})
           setSession({ user: null })
         } catch {
-          setFailed(true)
+          setFailed('Could not confirm sign-out. Please reconnect and try again.')
         }
       }}
     />

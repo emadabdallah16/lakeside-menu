@@ -6,6 +6,8 @@ Scan a product in the aisle, look it up in one Clover store and enter the physic
 
 [Scanner on iPhone-sized screen](screenshots/scanner.png) · [Item editor](screenshots/item.png) · [Desktop view](screenshots/desktop.png)
 
+**[Deploy on the free plan](#free-hosting-in-canada)** · [Install on iPhone](#install-on-each-iphone)
+
 ## Try the sample inventory
 
 On a computer with [Node.js 24](https://nodejs.org/), open a terminal in this folder and run
@@ -24,28 +26,55 @@ Open [the local demo](http://localhost:3000), tap **012345678905** or point the 
 3. If the dashboard lacks this option, ask Clover whether your region and account support a merchant token or require an approved OAuth integration. This build accepts a valid merchant bearer token as a server secret. It does not perform OAuth authorization or automatic refresh. An OAuth-only account will need additional setup for unattended use. Replace expired tokens on the server.
 4. Keep the token in the hosting provider’s secret settings. Never put it in a chat, a phone, a public repository, or any variable starting with VITE_. Each staff member only needs their own Stocktake login.
 
-## Deploy once for all phones
+## Free hosting in Canada
 
-One option is [Render](https://dashboard.render.com/). The included blueprint uses a paid web service and a small persistent disk. Review the provider’s price before creating it. Hosting is separate from Clover.
+Stocktake uses Clover’s **North America** endpoint (`na`) and **CAD**. All phones connect to one Cloudflare Worker. One SQLite-backed Durable Object per store keeps the count history and coordinates saves. No separate database subscription, custom domain or always-on computer is needed. The Canadian currency and endpoint do not guarantee Canadian data residency.
 
-1. Use the GitHub branch containing this folder. Keep `stocktake/` at the repository root. Do not commit a local `.env`, `data` or `node_modules` directory.
-2. In Render choose **New → Blueprint**, connect the repository and choose the branch that contains Stocktake. Set the blueprint path to `stocktake/render.yaml`. The blueprint sets the service root to `stocktake`. Supply the settings below in the provider's form. Enter the raw JSON without extra surrounding single quotes.
-3. Deploy and copy the HTTPS web service address. Everyone at this store should use that same address. The service requires connectivity to Clover.
-4. Sign in and check the **Read only** indicator. Compare a known item’s product code, cost, price and stock with Clover. Check a code with leading zeros as well. If you cannot see the item, try Inventory search and inspect how the code is stored in Clover.
-5. To enable edits, set `CLOVER_WRITES` to `true` in the service environment and restart. Test with a sandbox item first whenever possible. On the store connection use one designated item before counting the entire shop. Check all fields in Clover and on another phone. Changes to a live item can affect checkout immediately.
+Choose **Workers Free**. The app is designed to fit its [Workers](https://developers.cloudflare.com/workers/platform/pricing/) and [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) allowances. Check the current limits on your account before deployment. Stay on the free plan and stop if prompted for a paid upgrade. If a free quota is reached, requests can fail until it resets. Export your counts regularly. The optional Render blueprint uses paid storage, so skip it for this setup.
+
+### 1. Publish the app
+
+Use the [Cloudflare dashboard](https://dash.cloudflare.com/) and open **Workers & Pages**. Create a Worker from an existing GitHub repository. Grant access to `emadabdallah16/lakeside-menu` and select the following settings. This app needs the Worker backend, so a static Pages upload alone will not work.
 
 | Setting | Value |
 | --- | --- |
-| STORE_NAME | Store label shown to staff |
-| CURRENCY | Merchant currency, such as CAD or USD. Use a two-decimal currency. There is no conversion. |
-| CLOVER_REGION | `na` for Canada or the US, `eu` for Europe, `la` for Latin America, `sandbox` for a test store |
-| CLOVER_MERCHANT_ID | ID of the one store all phones should access |
-| CLOVER_TOKEN | Server-side API token for that merchant and region |
-| CLOVER_WRITES | `false` for setup. Only `true` enables saving. |
-| COUNT_ID | A unique label for this count, for example `floor-count-001` |
-| STAFF_JSON | A JSON object mapping names to different random passwords. Replace the empty values in `{"Alex":"","Sam":""}`. Use a password manager and at least 12 characters per user. |
+| Worker name | `lakeside-stocktake` |
+| Production branch | `feature/clover-stocktake` |
+| Root directory | `stocktake` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Node version, if requested | `24` |
 
-All accounts can see costs, edit inventory when enabled and export history. Only grant access to authorized staff. The sign-in cookie lasts up to 12 hours. Changing staff settings and restarting signs everyone out. The server derives password hashes in memory. Protect the host settings because they contain the original passwords and the Clover credential.
+Select **Deploy**. The Worker creates its own SQLite storage through the migration in `wrangler.jsonc`. Disable preview branch builds. Do not merge the app into the menu branch to deploy it. If the repository picker cannot select the feature branch or your GitHub account lacks permission to connect the repository, use the computer option below.
+
+**Computer option** • Download and extract the Stocktake package. With [Node.js 24](https://nodejs.org/) installed, open a terminal in the directory containing `wrangler.jsonc` and run
+
+```sh
+npm ci
+npx wrangler login
+npm run deploy
+```
+
+Authorize Cloudflare in your own browser. If prompted, register a free `workers.dev` subdomain. Use the HTTPS address printed by the command. The computer can be turned off after deployment.
+
+### 2. Enter three secrets privately
+
+Go to **Workers & Pages → lakeside-stocktake → Settings → Variables and Secrets**. Add each of the following as a **Secret** in the deployed Worker’s runtime settings. Keep them out of the build settings, repository and chat. Until all three are configured the app displays a setup message.
+
+| Name | What to enter |
+| --- | --- |
+| `CLOVER_MERCHANT_ID` | The Clover Merchant ID for the store. Verify it against your dashboard. The processor’s merchant account number can be different. |
+| `CLOVER_TOKEN` | The API token for this merchant, with no quotes or Bearer prefix. Read permission is needed for lookup and write permission for edits. |
+| `STAFF_JSON` | A single JSON object containing the staff logins, such as `{"Alex":"","Sam":""}`. Replace the names and fill each empty value with a different random password of at least 12 characters. Use a password manager. Remove unused accounts. |
+
+Save and deploy the changes. Open the Worker’s HTTPS address and sign in. Every authorized staff member can view costs, export history and edit when writes are enabled. Sessions last up to 12 hours. Changing the staff secret invalidates existing sessions. Do not delete or recreate the Worker to update credentials.
+
+### 3. Check the connection before enabling edits
+
+1. Confirm the **Read only** badge. Scan one known item and check the product code, cost, sale price and stock against Clover. Try a barcode with a leading zero. If the API rejects the token, check the location, region and inventory permissions.
+2. When ready, add the runtime variable `CLOVER_WRITES` with the exact text `true` and deploy. Leaving this setting out keeps the server read-only. To disable edits later, set it to `false` and deploy.
+3. Reopen the app. Test with a single designated item and verify the saved values on another phone and in Clover. A production edit can affect checkout immediately. For a rehearsal, use the demo or a separate sandbox merchant.
+4. For each new inventory count, change the optional runtime variable `COUNT_ID` from the default `first-count` to a new label and deploy. Export the old report first. Reusing a label reopens its history.
 
 ### Install on each iPhone
 
@@ -59,14 +88,14 @@ Open the HTTPS address in **Safari**. Tap **Share → Add to Home Screen**, enab
 - Tap **Save & scan next** to continue. An unchanged count still goes into Activity. Recent counts and Activity refresh every six seconds when visible. Open an item to request its current values from Clover.
 - For conflicting edits, reload and reconcile the new values with your count. If a save is uncertain, check each field before trying again. Stock and price updates are separate Clover requests. A partial save may need manual correction and may be absent from the activity log.
 - Use the **Counted** markers in Inventory to check for skipped items. Unscanned products remain untouched. **Activity → Export CSV** downloads this count’s recorded edits, newest first, including recounts. Import the barcode and SKU columns as text to preserve zeros. Avoid summing repeat counts.
-- For a new count, export the previous report, change `COUNT_ID` and restart the service. Prior logs remain on disk under their previous labels. Changes to this label never reset Clover stock.
+- For a new count, export the previous report, change `COUNT_ID` and redeploy. Prior logs remain in storage under their previous labels. Changes to this label never reset Clover stock.
 
 ## Hosting and verification notes
 
-Clover holds the inventory. A local SQLite file records successful edits by merchant, region and count. Keep **one Node process** with a persistent, backed-up data directory. The process coordinates edits and sessions. A restart ends sign-ins. Do not run multiple replicas or deploy the frontend alone. Stocktake checks for changed values before writing, coordinates simultaneous app saves and verifies the result. A sale or external edit can still occur between Clover requests. There is no offline queue or atomic lock across the POS.
+Clover holds the inventory. Stocktake records successful edits by merchant, region and count. Use a single deployment for all staff. Stocktake checks for changed values before writing, coordinates simultaneous app saves and verifies the result. A sale or external edit can still occur between Clover requests. There is no offline queue or atomic lock across the POS.
 
-For another host use Node 24, HTTPS with a trusted certificate and a persistent directory. Configure server environment variables as above or copy `.env.example` to a private `.env`. Set `DATA_DIR` to the persistent directory. Run `npm ci --include=dev`, `npm run build`, then `npm start`. Proxy HTTPS to the app on `PORT` (default 3000). Serve at the domain root. For a dedicated test use a sandbox token and sandbox merchant only.
+For another host use one Node 24 process, HTTPS with a trusted certificate and a persistent directory. Restarting the Node server ends sign-ins. Set STORE_NAME and COUNT_ID alongside the three secrets above or copy `.env.example` to a private `.env`. Set `DATA_DIR` to the persistent directory. Run `npm ci --include=dev`, `npm run build`, then `npm start`. Proxy HTTPS to the app on `PORT` (default 3000). Serve at the domain root. For a dedicated test use a sandbox token and sandbox merchant only.
 
-Run `npm test` for server and mocked Clover checks. Run `npx playwright install chromium` followed by `npm run check` for browser checks. Set `CHROMIUM_PATH` to use an installed Chromium executable. The tests use generated camera frames and simulated inventory. Check actual iPhone focus, camera permissions and the live API before relying on this for stocktaking.
+Run `npm test` for server, Cloudflare simulator and mocked Clover checks. Run `npm run verify:cloud` for a local build and deployment dry run. Run `npx playwright install chromium` followed by `npm run check` for browser checks. Set `CHROMIUM_PATH` to use an installed Chromium executable. The tests use generated camera frames and simulated inventory. Check actual iPhone focus, camera permissions and the live API before relying on this for stocktaking.
 
 The connector in `server/inventory.js` uses merchant-scoped item and item stock endpoints. It filters by itemCode and then SKU, verifies exact matches locally, reads quantity separately and sends only edited fields. Amounts are in cents. Cross-check the [Clover developer reference](https://docs.clover.com/dev/reference) for your region and current token requirements.
