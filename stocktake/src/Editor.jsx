@@ -1,16 +1,29 @@
 import React, { useState } from 'react'
-import { Minus, Plus, Check, RefreshCw, ScanLine, CircleCheck } from 'lucide-react'
+import {
+  Minus,
+  Plus,
+  Check,
+  RefreshCw,
+  ScanLine,
+  CircleCheck,
+  Settings2,
+  ChevronRight,
+} from 'lucide-react'
 import Product from './Product'
 import { api, age, moneyText } from './api'
 
-export default function Editor({ item, session, finish, reload }) {
+export default function Editor({ item, session, finish, reload, settings }) {
   const [quantity, setQuantity] = useState(String(item.quantity ?? ''))
   const [cost, setCost] = useState(moneyText(item.cost))
   const [price, setPrice] = useState(moneyText(item.price))
   const [count, setCount] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  const blocked = busy || error?.uncertain || error?.current
+  const blocked = busy || error?.uncertain || error?.conflict || error?.current
+  const dirty =
+    quantity !== String(item.quantity ?? '') ||
+    cost !== moneyText(item.cost) ||
+    price !== moneyText(item.price)
   const step = (n) =>
     setQuantity(
       String(Math.max(0, Math.round(((Number(quantity.replace(',', '.')) || 0) + n) * 1000) / 1000)),
@@ -44,7 +57,7 @@ export default function Editor({ item, session, finish, reload }) {
     }
   }
   return (
-    <form onSubmit={save} className="editor">
+    <form onSubmit={save} className="editor" aria-busy={busy}>
       <div className="intro">
         <Product id={item.art} />
         <div>
@@ -54,6 +67,22 @@ export default function Editor({ item, session, finish, reload }) {
           </small>
         </div>
       </div>
+      <button
+        type="button"
+        className="settings-link"
+        disabled={!!blocked}
+        onClick={() => {
+          if (
+            !dirty ||
+            window.confirm('Discard your unsaved count and price edits to open item settings?')
+          )
+            settings()
+        }}
+      >
+        <Settings2 size={18} />
+        Name, categories, taxes &amp; fees
+        <ChevronRight size={17} />
+      </button>
       {item.last && (
         <p className="previous">
           <CircleCheck size={17} />

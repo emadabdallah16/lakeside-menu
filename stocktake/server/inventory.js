@@ -1,10 +1,6 @@
-export class Problem extends Error {
-  constructor(status, message, details = {}) {
-    super(message)
-    this.status = status
-    this.details = details
-  }
-}
+import { Problem } from './problem.js'
+import { cloverSettings, demoSettings } from './settings.js'
+export { Problem }
 
 export const hosts = {
   sandbox: 'https://apisandbox.dev.clover.com',
@@ -50,6 +46,8 @@ export function clover({ region, merchant, token }, request = fetch) {
         signal: AbortSignal.timeout(10000),
         redirect: 'manual',
       })
+      // Release response streams before the next Clover request on Workers.
+      if (body || !res.ok) await res.body?.cancel()
       if (res.status === 404) throw missing()
       if ([401, 403].includes(res.status))
         throw new Problem(502, 'Check the server’s Clover token and inventory permissions.')
@@ -68,8 +66,9 @@ export function clover({ region, merchant, token }, request = fetch) {
     if (!Array.isArray(elements)) throw new Problem(502, 'Unexpected Clover item list.')
     return elements.filter((i) => !i.deleted).map(summary)
   }
-  async function read(id) {
-    const item = await call('/items/' + id)
+  const settings = cloverSettings(call)
+  async function read(id, details = false) {
+    const item = await call('/items/' + id + (details ? '?expand=categories,taxRates' : ''))
     if (item.id !== id || item.deleted) throw missing()
     let stock
     try {
@@ -81,6 +80,7 @@ export function clover({ region, merchant, token }, request = fetch) {
       throw new Problem(502, 'Could not read the Clover quantity.')
     return {
       ...summary(item),
+      ...(details ? { settings: await settings.read(item) } : {}),
       quantity: stock?.quantity ?? null,
       modified: item.modifiedTime ?? null,
       stockModified: stock?.modifiedTime ?? null,
@@ -102,6 +102,7 @@ export function clover({ region, merchant, token }, request = fetch) {
   }
   return {
     read,
+    writeSettings: settings.write,
     lookup,
     browse: (name, offset) => list(name ? 'name LIKE %' + name + '%' : '', offset),
     async write(before, changes) {
@@ -142,6 +143,7 @@ export const examples = [
 
 export function demo() {
   const items = structuredClone(examples)
+  const settings = demoSettings()
   return {
     async lookup(code) {
       const found = items.filter((i) => variations(code).includes(i.code) || i.sku === code)
@@ -153,10 +155,14 @@ export function demo() {
         .filter((i) => i.name.toLowerCase().includes(name.toLowerCase()))
         .slice(offset, offset + 51)
     },
-    async read(id) {
+    async read(id, details = false) {
       const item = items.find((i) => i.id === id)
       if (!item) throw missing()
-      return { ...item }
+      return { ...item, ...(details ? { settings: settings.read(item) } : {}) }
+    },
+    async writeSettings(before, changes) {
+      if (changes.name) items.find((i) => i.id === before.id).name = changes.name
+      settings.write(before, changes)
     },
     async write({ id }, changes) {
       Object.assign(
