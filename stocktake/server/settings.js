@@ -134,6 +134,17 @@ function selection(group, values) {
   return [...values].sort()
 }
 
+export function itemName(name) {
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    name.trim().length > 255 ||
+    /[\x00-\x1F\x7F]/.test(name)
+  )
+    throw new Problem(400, 'Enter a single-line item name up to 255 characters.')
+  return name.trim()
+}
+
 export function validateSettings(changes, current) {
   if (
     !changes ||
@@ -145,15 +156,8 @@ export function validateSettings(changes, current) {
   const patch = {}
   const { categories, taxes } = current.settings
   if ('name' in changes) {
-    const name = changes.name
-    if (
-      typeof name !== 'string' ||
-      !name.trim() ||
-      name.trim().length > 255 ||
-      /[\x00-\x1F\x7F]/.test(name)
-    )
-      throw new Problem(400, 'Enter a single-line item name up to 255 characters.')
-    if (name.trim() !== current.name) patch.name = name.trim()
+    const name = itemName(changes.name)
+    if (name !== current.name) patch.name = name
   }
   if ('categoryIds' in changes) {
     const selected = selection(categories, changes.categoryIds)
@@ -205,9 +209,10 @@ export function demoSettings() {
     const drink = ['cola', 'water', 'coffee', 'soda', 'juice'].includes(item.id)
     return structuredClone(
       saved.get(item.id) ?? {
-        categories: optionsFor(categories, [
-          { id: drink ? 'drink' : item.id === 'oats' ? 'grocery' : 'snack' },
-        ]),
+        categories: optionsFor(
+          categories,
+          !item.art ? [] : [{ id: drink ? 'drink' : item.id === 'oats' ? 'grocery' : 'snack' }],
+        ),
         taxes: {
           ...optionsFor(
             taxes,

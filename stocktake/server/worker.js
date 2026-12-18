@@ -83,7 +83,12 @@ export class Store extends DurableObject {
     try {
       this.staff = staffSettings(env.STAFF_JSON)
       const inventory = clover({ region, merchant, token: env.CLOVER_TOKEN })
-      const log = ledger(database(this.sql), JSON.stringify([region, merchant, countId]))
+      const log = ledger(
+        database(this.sql),
+        JSON.stringify([region, merchant, countId]),
+        false,
+        JSON.stringify([region, merchant]),
+      )
       this.run = operations({ inventory, log, countId, readOnly })
     } catch {
       this.run = null

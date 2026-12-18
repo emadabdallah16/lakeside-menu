@@ -13,6 +13,11 @@ export async function api(path, body) {
     )
     data = await response.json()
   } catch {
+    if (body && path === 'items')
+      throw Object.assign(
+        new Error('Connection lost. Check Clover before trying to create this item again.'),
+        { uncertain: true },
+      )
     if (body && path.startsWith('items/'))
       throw Object.assign(new Error('Connection lost. Reload to check whether your changes saved.'), {
         uncertain: true,

@@ -22,6 +22,7 @@ import {
 import Scanner from './Scanner'
 import Product from './Product'
 import Editor from './Editor'
+import NewItem from './NewItem'
 import ItemSettings from './ItemSettings'
 import { api, age, moneyText } from './api'
 import './style.css'
@@ -122,6 +123,7 @@ function Header({ tab, go, session, account }) {
   )
 }
 function Changes({ r }) {
+  if (r.created) return <small className="changes">Created item · {r.code}</small>
   const parts = []
   if (r.before.name && r.before.name !== r.name) parts.push('Renamed from ' + r.before.name)
   for (const field of ['categories', 'taxes']) {
@@ -210,7 +212,10 @@ function Workspace({ session, logout }) {
       const result = await api(url)
       if (id === pending.current) setDialog(url.startsWith('items/') ? { item: result } : result)
     } catch (e) {
-      if (id === pending.current) setDialog({ error: e.message, retry: url })
+      if (id === pending.current)
+        setDialog(
+          e.missingCode ? { missingCode: e.missingCode, retry: url } : { error: e.message, retry: url },
+        )
     }
   }
   const open = (id) => load('items/' + id)
@@ -383,11 +388,13 @@ function Workspace({ session, logout }) {
           title={
             account
               ? 'Store details'
-              : dialog.items
-                ? 'Choose a match'
-                : dialog.item?.settings
-                  ? 'Item settings'
-                  : 'Item details'
+              : dialog.missingCode
+                ? 'Item not found'
+                : dialog.items
+                  ? 'Choose a match'
+                  : dialog.item?.settings
+                    ? 'Item settings'
+                    : 'Item details'
           }
           onClose={close}
         >
@@ -416,6 +423,17 @@ function Workspace({ session, logout }) {
             <div className="empty">
               <LoaderCircle className="loading" />
             </div>
+          ) : dialog.missingCode ? (
+            <NewItem
+              code={dialog.missingCode}
+              session={session}
+              cancel={close}
+              check={() => load(dialog.retry)}
+              created={(item) => {
+                setDialog({ item })
+                reload()
+              }}
+            />
           ) : dialog.item?.settings ? (
             <ItemSettings
               item={dialog.item}

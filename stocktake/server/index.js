@@ -18,7 +18,12 @@ if (!countId || !store || !/^[A-Z]{3}$/.test(currency))
   throw Error('Set STORE_NAME, COUNT_ID and a currency code. See .env.example or use npm run demo.')
 const inventory = clover({ region, merchant, token })
 mkdirSync(DATA_DIR, { recursive: true })
-const log = history(DATA_DIR + '/stocktake.sqlite', JSON.stringify([region, merchant, countId]))
+const log = history(
+  DATA_DIR + '/stocktake.sqlite',
+  JSON.stringify([region, merchant, countId]),
+  false,
+  JSON.stringify([region, merchant]),
+)
 const staff = JSON.parse(STAFF_JSON || '{}')
 createApp({
   inventory,

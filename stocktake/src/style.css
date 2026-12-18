@@ -1034,3 +1034,21 @@ dialog:has(.preferences) .modalhead {
 .tax-options input:disabled:not(:checked) {
   opacity: 1;
 }
+
+.new-item {
+  overflow-wrap: anywhere;
+}
+.new-item .barcode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 16px 0 20px;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.new-item p {
+  margin: 10px 0 18px;
+}
